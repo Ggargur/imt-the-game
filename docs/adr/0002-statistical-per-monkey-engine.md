@@ -1,0 +1,3 @@
+# The engine samples each Monkey's run statistically instead of simulating every Keystroke
+
+Each tick, the engine samples, per Monkey, how many Hits occur before the next Miss (a geometric draw that accounts for Intelligence, Ghosting, Autocorrect and Auto-type position by position), instead of rolling every Keystroke. Typing Speed can reach thousands of Keystrokes per second across many Monkeys, and offline progress has to fast-forward hours, so a per-keystroke loop would not scale. The on-screen Buffer animation is purely cosmetic and replays the sampled result. The engine is pure TypeScript with a seeded RNG, kept separate from the UI so it can be tested deterministically.
