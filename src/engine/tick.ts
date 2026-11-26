@@ -68,7 +68,7 @@ function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile,
     credit(a, missAt);
     remaining -= reachCost + missCost;
     if (missAt < L) monkey.combo = 0;
-    monkey.position = 0;
+    monkey.position = missAt < L ? profile.fallback[missAt] : 0;
   }
   monkey.carry = remaining;
   return totals;

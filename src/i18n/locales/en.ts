@@ -69,4 +69,12 @@ export default {
   "shop.ghosting": "Ghosting",
   "shop.autocorrect": "Autocorrect",
   "shop.survival.effect": "Combo survives a key: {now} → {next}",
+  "shop.muscleMemory": "Muscle Memory",
+  "shop.muscleMemory.effect": "After a Miss, fall back only to the start of the current {unit} (Combo still resets)",
+  "shop.muscleMemory.done": "After a Miss, Monkeys restart only the current word",
+  "mm.unit.0": "none",
+  "mm.unit.1": "Scene",
+  "mm.unit.2": "Speech",
+  "mm.unit.3": "Line",
+  "mm.unit.4": "Word",
 } as Record<string, string>;

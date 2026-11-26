@@ -1,4 +1,4 @@
-import type { GameState } from './state';
+import { level, type GameState } from './state';
 import { keyOutcome } from './stats';
 import { wordSpans } from './works/words';
 import { WORKS, type WorkId } from './works';
@@ -21,6 +21,37 @@ export interface TypingProfile {
   hitChance: Float64Array;
   /** wordBonus[i] = sum of length² over words finished at positions < i. */
   wordBonus: Float64Array;
+  /** Where a Miss at each position sends the Monkey (Muscle Memory). */
+  fallback: Int32Array;
+}
+
+/** Muscle Memory levels 1-4 fall back to the start of these units. */
+export const MUSCLE_MEMORY_UNITS = ['scene', 'speech', 'line', 'word'] as const;
+
+const fallbackCache = new Map<string, Int32Array>();
+
+/** Fallback table for a Work at a Muscle Memory level: each position maps to its unit's start. */
+function fallbackTable(workId: WorkId, mmLevel: number): Int32Array {
+  const key = `${workId}|${mmLevel}`;
+  let table = fallbackCache.get(key);
+  if (table) return table;
+  const { text, sections } = WORKS[workId];
+  table = new Int32Array(text.length + 1);
+  if (mmLevel > 0) {
+    const starts = sections[MUSCLE_MEMORY_UNITS[Math.min(mmLevel, 4) - 1]];
+    let k = 0;
+    for (let i = 0; i <= text.length; i++) {
+      while (k + 1 < starts.length && starts[k + 1] <= i) k++;
+      table[i] = starts[k] <= i ? starts[k] : 0;
+    }
+  }
+  fallbackCache.set(key, table);
+  return table;
+}
+
+/** Where a Miss at `position` sends a Monkey, given its Muscle Memory. */
+export function fallbackPosition(state: GameState, workId: WorkId, position: number): number {
+  return fallbackTable(workId, level(state, 'muscleMemory'))[position];
 }
 
 const cache = new Map<string, TypingProfile>();
@@ -65,7 +96,16 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
     paid[i + 1] = paid[i] + 1;
     wordBonus[i + 1] = wordBonus[i] + finished[i];
   }
-  return { length: L, hazard, cost, stepCost, paid, hitChance: hits, wordBonus };
+  return {
+    length: L,
+    hazard,
+    cost,
+    stepCost,
+    paid,
+    hitChance: hits,
+    wordBonus,
+    fallback: fallbackTable(workId, level(state, 'muscleMemory')),
+  };
 }
 
 /** Smallest index i in [lo, hi] with arr[i] > value, or hi + 1 if none. */

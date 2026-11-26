@@ -69,4 +69,12 @@ export default {
   "shop.ghosting": "Ghosting",
   "shop.autocorrect": "Autocorretor",
   "shop.survival.effect": "Combo sobrevive a uma tecla: {now} → {next}",
+  "shop.muscleMemory": "Memória Muscular",
+  "shop.muscleMemory.effect": "Depois de um Erro, volta só ao início do(a) {unit} atual (o Combo ainda zera)",
+  "shop.muscleMemory.done": "Depois de um Erro, os Macacos só recomeçam a palavra atual",
+  "mm.unit.0": "nenhuma",
+  "mm.unit.1": "Cena",
+  "mm.unit.2": "Fala",
+  "mm.unit.3": "Verso",
+  "mm.unit.4": "Palavra",
 } as Record<string, string>;

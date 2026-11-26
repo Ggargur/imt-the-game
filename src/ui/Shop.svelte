@@ -49,6 +49,14 @@
         effect={t('shop.survival.effect', { now: pct(survivalChance(s, 'e'), 2), next: pct(survivalChance(next(id), 'e'), 2) })}
       />
     {/each}
+    <ShopItem
+      id="muscleMemory"
+      name={t('shop.muscleMemory')}
+      levelText={t(`mm.unit.${s.levels.muscleMemory ?? 0}`)}
+      effect={(s.levels.muscleMemory ?? 0) >= 4
+        ? t('shop.muscleMemory.done')
+        : t('shop.muscleMemory.effect', { unit: t(`mm.unit.${(s.levels.muscleMemory ?? 0) + 1}`) })}
+    />
   {/if}
 </div>
 
