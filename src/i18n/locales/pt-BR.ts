@@ -40,4 +40,8 @@ export default {
   "settings.reset": "Apagar o jogo e recomeçar",
   "settings.resetConfirm": "Isso apaga todo o progresso. Tem certeza?",
   "settings.resetYes": "Sim, apagar tudo",
+  "shop.comboMultiplier": "Multiplicador de Combo",
+  "shop.comboMultiplier.effect": "Com Combo 50: ×{now} → ×{next}",
+  "shop.wordBonus": "Bônus de Palavra",
+  "shop.wordBonus.effect": "Uma palavra de 5 letras paga {now} → {next}",
 } as Record<string, string>;

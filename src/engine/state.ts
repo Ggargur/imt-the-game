@@ -5,6 +5,8 @@ import type { WorkId } from './works';
 export interface MonkeyState {
   id: number;
   position: number;
+  /** Consecutive Hits since the last Miss. */
+  combo: number;
   /** Fractional Keystrokes carried to the next tick. */
   carry: number;
 }
@@ -25,6 +27,10 @@ export interface GameState {
   levels: Record<string, number>;
 }
 
+export function newMonkey(id: number): MonkeyState {
+  return { id, position: 0, combo: 0, carry: 0 };
+}
+
 export function newGame(seed: number = Date.now()): GameState {
   return {
     rng: seedRng(seed),
@@ -32,7 +38,7 @@ export function newGame(seed: number = Date.now()): GameState {
     currencies: { bananas: D(0) },
     workId: 'sonnet18',
     works: { sonnet18: { record: 0 } },
-    monkeys: [{ id: 0, position: 0, carry: 0 }],
+    monkeys: [newMonkey(0)],
     nextMonkeyId: 1,
     levels: {},
   };

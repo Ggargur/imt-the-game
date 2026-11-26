@@ -1,5 +1,6 @@
 import type { GameState } from './state';
 import { hitChance } from './stats';
+import { wordSpans } from './works/words';
 import { WORKS, type WorkId } from './works';
 
 /**
@@ -18,6 +19,8 @@ export interface TypingProfile {
   paid: Int32Array;
   /** Per-key Hit chance at each position. */
   hitChance: Float64Array;
+  /** wordBonus[i] = sum of length² over words finished at positions < i. */
+  wordBonus: Float64Array;
 }
 
 const cache = new Map<string, TypingProfile>();
@@ -48,6 +51,9 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
   const stepCost = new Float64Array(L);
   const paid = new Int32Array(L + 1);
   const hits = new Float64Array(L);
+  const finished = new Float64Array(L);
+  for (const span of wordSpans(text)) finished[span.finishAt] = (span.end - span.start) ** 2;
+  const wordBonus = new Float64Array(L + 1);
   for (let i = 0; i < L; i++) {
     const hit = hitChance(state, text[i]);
     hits[i] = hit;
@@ -55,8 +61,9 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
     hazard[i + 1] = hazard[i] - Math.log(hit);
     cost[i + 1] = cost[i] + stepCost[i];
     paid[i + 1] = paid[i] + 1;
+    wordBonus[i + 1] = wordBonus[i] + finished[i];
   }
-  return { length: L, hazard, cost, stepCost, paid, hitChance: hits };
+  return { length: L, hazard, cost, stepCost, paid, hitChance: hits, wordBonus };
 }
 
 /** Smallest index i in [lo, hi] with arr[i] > value, or hi + 1 if none. */

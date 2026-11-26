@@ -2,9 +2,31 @@ import { BALANCE } from './data/balance';
 import { firstAbove, getProfile, type TypingProfile } from './profile';
 import { Rng } from './rng';
 import type { GameState, MonkeyState } from './state';
-import { typingSpeed } from './stats';
+import { bananaMultiplier, comboRate, typingSpeed, wordBonusValue } from './stats';
 
 export { typingSpeed };
+
+/** Banana rules shared by Monkeys and Player Typing. */
+export interface Payout {
+  comboRate: number;
+  wordBonus: number;
+  multiplier: number;
+}
+
+export function payoutFor(state: GameState): Payout {
+  return { comboRate: comboRate(state), wordBonus: wordBonusValue(state), multiplier: bananaMultiplier(state) };
+}
+
+/**
+ * Bananas for typing positions [a, b) in one unbroken run starting at `combo`,
+ * in closed form: n Hits at Combos c..c+n-1 pay n + rate × (n·c + n(n-1)/2).
+ */
+export function runBananas(profile: TypingProfile, a: number, b: number, combo: number, payout: Payout): number {
+  const n = profile.paid[b] - profile.paid[a];
+  const hits = BALANCE.hitValue * (n + payout.comboRate * (n * combo + (n * (n - 1)) / 2));
+  const words = payout.wordBonus * (profile.wordBonus[b] - profile.wordBonus[a]);
+  return (hits + words) * payout.multiplier;
+}
 
 interface RunTotals {
   bananas: number;
@@ -15,9 +37,14 @@ interface RunTotals {
  * Spends a Monkey's Keystroke budget by sampling whole runs: one exponential
  * draw against the hazard prefix sums gives where the next Miss lands.
  */
-function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile, rng: Rng): RunTotals {
+function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile, payout: Payout, rng: Rng): RunTotals {
   const { hazard, cost, stepCost, paid, length: L } = profile;
   const totals: RunTotals = { bananas: 0, furthest: monkey.position };
+  const credit = (a: number, b: number) => {
+    totals.bananas += runBananas(profile, a, b, monkey.combo, payout);
+    monkey.combo += paid[b] - paid[a];
+    totals.furthest = Math.max(totals.furthest, b);
+  };
   let remaining = budget;
   while (remaining > 0) {
     const a = monkey.position;
@@ -28,16 +55,15 @@ function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile,
     if (reachCost + missCost > remaining) {
       // Budget runs out first: advance as far as it pays for (memoryless redraw next tick).
       const b = Math.min(missAt, firstAbove(cost, cost[a] + remaining, a, L) - 1);
-      totals.bananas += (paid[b] - paid[a]) * BALANCE.hitValue;
+      credit(a, b);
       remaining -= cost[b] - cost[a];
       monkey.position = b;
-      totals.furthest = Math.max(totals.furthest, b);
       break;
     }
-    totals.bananas += (paid[missAt] - paid[a]) * BALANCE.hitValue;
-    totals.furthest = Math.max(totals.furthest, missAt);
+    credit(a, missAt);
     remaining -= reachCost + missCost;
-    monkey.position = missAt < L ? 0 : 0;
+    if (missAt < L) monkey.combo = 0;
+    monkey.position = 0;
   }
   monkey.carry = remaining;
   return totals;
@@ -49,8 +75,9 @@ export function tick(state: GameState, dt: number): void {
   const profile = getProfile(state, state.workId);
   const progress = state.works[state.workId]!;
   const speed = typingSpeed(state);
+  const payout = payoutFor(state);
   for (const monkey of state.monkeys) {
-    const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, rng);
+    const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, payout, rng);
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
     progress.record = Math.max(progress.record, totals.furthest);
   }

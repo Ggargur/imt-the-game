@@ -40,4 +40,8 @@ export default {
   "settings.reset": "Delete save and start over",
   "settings.resetConfirm": "This deletes all progress. Are you sure?",
   "settings.resetYes": "Yes, delete everything",
+  "shop.comboMultiplier": "Combo Multiplier",
+  "shop.comboMultiplier.effect": "At Combo 50: ×{now} → ×{next}",
+  "shop.wordBonus": "Word Bonus",
+  "shop.wordBonus.effect": "A 5-letter word pays {now} → {next}",
 } as Record<string, string>;

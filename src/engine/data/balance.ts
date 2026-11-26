@@ -10,4 +10,10 @@ export const BALANCE = {
   minErrorFactor: 1e-9,
   /** Typing Speed multiplier per level. */
   typingSpeedPerLevel: 1.15,
+  /** Combo Multiplier growth per Combo: multiplier = 1 + rate × Combo. */
+  comboRateBase: 0.01,
+  comboRatePerLevel: 0.01,
+  /** Word Bonus per length² of the finished word. */
+  wordBonusBase: 0.5,
+  wordBonusPerLevel: 0.5,
 };

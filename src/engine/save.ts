@@ -1,5 +1,5 @@
 import { Decimal } from './decimal';
-import { newGame, type GameState } from './state';
+import { newGame, newMonkey, type GameState } from './state';
 import { WORKS } from './works';
 
 /**
@@ -105,6 +105,7 @@ export function decodeSave(raw: string): DecodedSave {
   const revived = JSON.parse(JSON.stringify(data, replacer), reviver);
   const state = withDefaults(newGame(0), revived);
   validate(state);
+  state.monkeys = state.monkeys.map((m) => ({ ...newMonkey(m.id), ...m }));
   return { state, savedAt: Number(envelope.savedAt) || 0 };
 }
 

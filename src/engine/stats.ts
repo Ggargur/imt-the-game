@@ -30,3 +30,18 @@ export function hitChanceFor(errorFactor: number, keysetSize: number): number {
 export function hitChance(state: GameState, ch: string): number {
   return hitChanceFor(errorFactor(state, ch), keyset(state).length);
 }
+
+/** Combo Multiplier slope: a Hit at Combo c pays 1 + rate × c. */
+export function comboRate(state: GameState): number {
+  return BALANCE.comboRateBase + BALANCE.comboRatePerLevel * level(state, 'comboMultiplier');
+}
+
+/** Bananas per length² of a finished word, before global multipliers. */
+export function wordBonusValue(state: GameState): number {
+  return BALANCE.wordBonusBase * (1 + level(state, 'wordBonus') * (BALANCE.wordBonusPerLevel / BALANCE.wordBonusBase));
+}
+
+/** Global multiplier applied to every Banana earned. */
+export function bananaMultiplier(_state: GameState): number {
+  return 1;
+}

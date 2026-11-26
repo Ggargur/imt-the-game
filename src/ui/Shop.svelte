@@ -3,7 +3,7 @@
   import { t, dec, pct } from './i18n.svelte';
   import ShopItem from './ShopItem.svelte';
   import { deskCount } from '../engine/state';
-  import { hitChance, typingSpeed } from '../engine/stats';
+  import { comboRate, hitChance, typingSpeed, wordBonusValue } from '../engine/stats';
 
   const s = $derived(game.s);
   const next = (id: string) => ({ ...s, levels: { ...s.levels, [id]: (s.levels[id] ?? 0) + 1 } });
@@ -26,5 +26,15 @@
     id="intelligence"
     name={t('shop.intelligence')}
     effect={t('shop.intelligence.effect', { now: pct(hitChance(s, 'e'), 2), next: pct(hitChance(next('intelligence'), 'e'), 2) })}
+  />
+  <ShopItem
+    id="comboMultiplier"
+    name={t('shop.comboMultiplier')}
+    effect={t('shop.comboMultiplier.effect', { now: dec(1 + comboRate(s) * 50), next: dec(1 + comboRate(next('comboMultiplier')) * 50) })}
+  />
+  <ShopItem
+    id="wordBonus"
+    name={t('shop.wordBonus')}
+    effect={t('shop.wordBonus.effect', { now: dec(wordBonusValue(s) * 25, 1), next: dec(wordBonusValue(next('wordBonus')) * 25, 1) })}
   />
 </div>

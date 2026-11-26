@@ -1,5 +1,5 @@
 import { D, type Decimal } from './decimal';
-import { deskCount, level, type GameState } from './state';
+import { deskCount, level, newMonkey, type GameState } from './state';
 
 export type ShopSection = 'core';
 
@@ -24,6 +24,8 @@ export const SHOP = {
   desk: item({ id: 'desk', section: 'core', base: 40, rate: 1.9 }),
   typingSpeed: item({ id: 'typingSpeed', section: 'core', base: 10, rate: 1.3 }),
   intelligence: item({ id: 'intelligence', section: 'core', base: 12, rate: 1.28 }),
+  comboMultiplier: item({ id: 'comboMultiplier', section: 'core', base: 60, rate: 1.6 }),
+  wordBonus: item({ id: 'wordBonus', section: 'core', base: 80, rate: 1.55 }),
 } satisfies Record<string, ShopItemDef>;
 
 export type ShopItemId = keyof typeof SHOP;
@@ -60,7 +62,7 @@ export function buy(state: GameState, id: string): boolean {
   if (!canBuy(state, id).ok) return false;
   state.currencies.bananas = state.currencies.bananas.sub(cost(state, id));
   if (id === 'monkey') {
-    state.monkeys.push({ id: state.nextMonkeyId++, position: 0, carry: 0 });
+    state.monkeys.push(newMonkey(state.nextMonkeyId++));
   } else {
     state.levels[id] = level(state, id) + 1;
   }
