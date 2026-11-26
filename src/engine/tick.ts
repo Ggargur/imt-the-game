@@ -13,6 +13,9 @@ import { typingSpeed } from './stats';
 
 export { typingSpeed };
 
+/** Runs sampled per Monkey per tick before the rest of the budget is extrapolated. */
+const MAX_RUNS_PER_TICK = 500;
+
 interface RunTotals {
   bananas: number;
   furthest: number;
@@ -41,7 +44,16 @@ function typeMonkey(
     if (b === L) totals.completed = true;
   };
   let remaining = budget;
+  let runs = 0;
   while (remaining > 0) {
+    if (++runs > MAX_RUNS_PER_TICK) {
+      // Very fast typing with frequent Misses: extrapolate the income of the
+      // runs sampled so far instead of sampling thousands more.
+      const spent = budget - remaining;
+      if (spent > 0) totals.bananas += (totals.bananas / spent) * remaining;
+      remaining = 0;
+      break;
+    }
     const a = monkey.position;
     // The first position whose cumulative hazard exceeds the draw is the Miss.
     const missAt = firstAbove(hazard, hazard[a] + rng.exponential(), a + 1, L) - 1;

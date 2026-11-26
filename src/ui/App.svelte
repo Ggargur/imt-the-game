@@ -9,6 +9,7 @@
   import GoldenBanana from './GoldenBanana.svelte';
   import BottomTabs from './BottomTabs.svelte';
   import { ui } from './tabs.svelte';
+  import OfflineDialog from './OfflineDialog.svelte';
 
   const NARROW = '(max-width: 760px)';
   let narrow = $state(false);
@@ -18,7 +19,6 @@
     narrow = mq.matches;
     const onChange = () => (narrow = mq.matches);
     mq.addEventListener('change', onChange);
-    game.start();
     return () => {
       game.stop();
       mq.removeEventListener('change', onChange);
@@ -62,6 +62,7 @@
   {/if}
 </div>
 <Toasts />
+<OfflineDialog ondone={() => game.start()} />
 
 <style>
   .app {

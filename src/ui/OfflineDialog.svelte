@@ -1,0 +1,85 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { game } from './game.svelte';
+  import { settings, t, fmt, pct } from './i18n.svelte';
+  import { OfflineRun, offlineSecondsToSimulate, type OfflineSummary } from '../engine/offline';
+  import { WORKS, type WorkId } from '../engine/works';
+
+  interface Props {
+    /** Called once offline progress (if any) is done and live play can start. */
+    ondone: () => void;
+  }
+  let { ondone }: Props = $props();
+
+  let dialog: HTMLDialogElement;
+  let progress = $state(0);
+  let summary = $state<OfflineSummary | null>(null);
+
+  function duration(seconds: number): string {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return h ? t('offline.hours', { h, m }) : t('offline.minutes', { m: Math.max(1, m) });
+  }
+
+  onMount(() => {
+    const seconds = offlineSecondsToSimulate(game.state, {
+      enabled: settings.value.offlineProgress,
+      savedAt: game.loadedSavedAt,
+      now: Date.now(),
+    });
+    if (seconds < 60) {
+      ondone();
+      return;
+    }
+    dialog.showModal();
+    const run = new OfflineRun(game.state, seconds);
+    // Chunks run between frames so the page never freezes.
+    const step = () => {
+      const done = run.step(40);
+      progress = run.progress;
+      if (!done) return void setTimeout(step, 0);
+      summary = { ...run.summary };
+      game.changed();
+      game.save();
+    };
+    step();
+  });
+
+  function close() {
+    dialog.close();
+    ondone();
+  }
+
+  const work = (id: string) => WORKS[id as WorkId]?.title ?? id;
+  const fraction = (workId: string, milestoneId: string) =>
+    WORKS[workId as WorkId]?.milestones.find((m) => m.id === milestoneId)?.fraction ?? 0;
+</script>
+
+<dialog bind:this={dialog} aria-labelledby="offline-title" oncancel={(e) => { if (!summary) e.preventDefault(); else ondone(); }}>
+  {#if !summary}
+    <h2 id="offline-title">{t('offline.catchingUp')}</h2>
+    <progress max="1" value={progress}></progress>
+    <p>{pct(progress, 0)}</p>
+  {:else}
+    <h2 id="offline-title">{t('offline.title', { time: duration(summary.seconds) })}</h2>
+    <ul>
+      <li>🍌 {t('offline.bananas', { bananas: fmt(summary.bananas) })}</li>
+      <li>📈 {t('offline.record', { chars: fmt(summary.recordGained) })}</li>
+      {#each summary.milestones as m (m.workId + m.milestoneId)}
+        <li>🏁 {t('offline.milestone', { work: work(m.workId), percent: pct(fraction(m.workId, m.milestoneId), 0) })}</li>
+      {/each}
+      {#if summary.completed}<li>🎉 {t('offline.completed')}</li>{/if}
+      {#if summary.knownWords.length}<li>📖 {t('offline.words', { words: summary.knownWords.join(', ') })}</li>{/if}
+    </ul>
+    <div class="buttons"><button class="primary" onclick={close}>{t('offline.continue')}</button></div>
+  {/if}
+</dialog>
+
+<style>
+  dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); max-width: min(460px, calc(100vw - 2rem)); padding: 1.2rem 1.4rem; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+  h2 { margin-top: 0; font-family: var(--font-text); }
+  progress { width: 100%; accent-color: var(--accent); }
+  ul { padding-left: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .buttons { display: flex; justify-content: flex-end; }
+</style>

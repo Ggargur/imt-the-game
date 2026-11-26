@@ -2,6 +2,7 @@
   import { game } from './game.svelte';
   import { settings, t } from './i18n.svelte';
   import { CATALOGS } from '../i18n/catalogs';
+  import { offlineCapHours } from '../engine/folio';
 
   let exported = $state('');
   let importText = $state('');
@@ -42,6 +43,14 @@
     </select>
   </label>
 
+  <label class="row">
+    <span>
+      {t('settings.offline')}
+      <small>{t('settings.offlineHint', { hours: offlineCapHours(game.s) })}</small>
+    </span>
+    <input type="checkbox" role="switch" checked={settings.value.offlineProgress} onchange={(e) => settings.update({ offlineProgress: e.currentTarget.checked })} />
+  </label>
+
   <section>
     <h3>{t('settings.save')}</h3>
     <button onclick={doExport}>{t('settings.export')}</button>
@@ -71,6 +80,8 @@
 
 <style>
   .settings { display: grid; gap: 1rem; padding-top: 0.5rem; }
+  .row small { display: block; color: var(--muted); font-size: 0.8rem; }
+  input[type='checkbox'] { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); flex: none; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   select { font: inherit; padding: 0.35rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
   section { display: grid; gap: 0.5rem; }
