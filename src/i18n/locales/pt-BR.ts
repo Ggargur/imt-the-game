@@ -272,4 +272,6 @@ export default {
   "ach.banana.flavour": "A palavra nunca aparece em Shakespeare.",
   "toast.knownWords": "Novas Palavras Conhecidas: {words}",
   "toast.region": "Notificações",
+  "income.perSecond": "+{amount}/s",
+  "nav.more": "Mais",
 } as Record<string, string>;
