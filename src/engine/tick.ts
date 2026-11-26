@@ -6,6 +6,7 @@ import { refreshUnlocks } from './unlocks';
 import { stepRandomEvents } from './randomEvents';
 import { decayTeaching } from './folio';
 import { recordFinishedWords } from './vocabulary';
+import { stepZookeepers } from './zookeepers';
 import { WORKS } from './works';
 import { payoutFor, runBananas, type Payout } from './payout';
 import { typingSpeed } from './stats';
@@ -112,6 +113,7 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   state.time += dt;
   state.runTime += dt;
   decayTeaching(state, dt);
+  stepZookeepers(state, dt);
   stepRandomEvents(state, rng, options.offline ?? false, events);
   return events;
 }

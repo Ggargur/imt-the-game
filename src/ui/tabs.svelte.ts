@@ -14,6 +14,7 @@ export const TABS: TabDef[] = [
   { id: 'mastery', label: 'tab.mastery', icon: '🔤', system: 'letterMastery' },
   { id: 'vocabulary', label: 'tab.vocabulary', icon: '📖', system: 'vocabulary' },
   { id: 'folio', label: 'tab.folio', icon: '📜', system: 'folio' },
+  { id: 'zookeepers', label: 'tab.zookeepers', icon: '🗝', system: 'zookeepers' },
   { id: 'settings', label: 'tab.settings', icon: '⚙' },
 ];
 

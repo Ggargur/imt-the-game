@@ -6,6 +6,7 @@
   import LetterMastery from './LetterMastery.svelte';
   import FolioTree from './FolioTree.svelte';
   import Vocabulary from './Vocabulary.svelte';
+  import Zookeepers from './Zookeepers.svelte';
   import { isNew, isUnlocked, markSeen } from '../engine/unlocks';
   import { TABS, ui, type TabDef } from './tabs.svelte';
 
@@ -44,6 +45,8 @@
       <Vocabulary />
     {:else if ui.tab === 'folio'}
       <FolioTree />
+    {:else if ui.tab === 'zookeepers'}
+      <Zookeepers />
     {:else if ui.tab === 'settings'}
       <Settings />
     {:else}
