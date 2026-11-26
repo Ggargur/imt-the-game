@@ -2,6 +2,7 @@ import { D, type Decimal } from './decimal';
 import { seedRng, type RngState } from './rng';
 import { newRandomEventsState, type RandomEventsState } from './randomEvents';
 import { newPlayerState, type PlayerState } from './player';
+import { effectAmount } from './folio';
 import type { SystemId } from './unlocks';
 import type { WorkId } from './works';
 
@@ -81,7 +82,7 @@ export function newGame(seed: number = Date.now()): GameState {
 export const level = (state: GameState, id: string): number => state.levels[id] ?? 0;
 
 /** Desks owned: the starting Desk plus those bought. */
-export const deskCount = (state: GameState): number => 1 + level(state, 'desk');
+export const deskCount = (state: GameState): number => 1 + level(state, 'desk') + effectAmount(state, 'startDesks');
 
 /** The Monkey furthest into the Work right now (ties go to the longer Combo). */
 export function leader(state: GameState): MonkeyState | undefined {

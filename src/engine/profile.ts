@@ -1,5 +1,5 @@
 import { level, type GameState } from './state';
-import { isAutoTyped, keyOutcome } from './stats';
+import { isAutoTyped, keyOutcome, statsSignature } from './stats';
 import { wordSpans } from './works/words';
 import { WORKS, type WorkId } from './works';
 
@@ -59,7 +59,7 @@ const CACHE_LIMIT = 32;
 
 /** Everything a profile depends on; profiles are rebuilt only when it changes. */
 function signature(state: GameState, workId: WorkId): string {
-  return `${workId}|${JSON.stringify(state.levels)}`;
+  return `${workId}|${statsSignature(state)}`;
 }
 
 /** The typing profile for a Work under the current upgrades, cached. */

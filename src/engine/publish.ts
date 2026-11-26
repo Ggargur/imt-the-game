@@ -3,6 +3,7 @@ import type { GameEvent } from './events';
 import { newPlayerState } from './player';
 import { newMonkey, newWorkProgress, type GameState } from './state';
 import { refreshUnlocks } from './unlocks';
+import { hasEffect } from './folio';
 import { WORK_ORDER, WORKS, type WorkId } from './works';
 
 /** Tunable Folio formula. */
@@ -40,22 +41,9 @@ export function nextWork(workId: WorkId): WorkId | undefined {
   return WORK_ORDER[WORK_ORDER.indexOf(workId) + 1];
 }
 
-/**
- * Hooks that decide what survives a Publish beyond the defaults, and how a
- * new run starts. Folio upgrades register here.
- */
-export const PUBLISH_HOOKS: {
-  /** Level keys (in `state.levels`) to keep through Publish. */
-  keepLevel: ((state: GameState, key: string) => boolean)[];
-  /** Whether the Vocabulary survives. */
-  keepVocabulary: ((state: GameState) => boolean)[];
-  /** Applied to the fresh run, e.g. starting Desks. */
-  startRun: ((state: GameState) => void)[];
-} = { keepLevel: [], keepVocabulary: [], startRun: [] };
-
-/** Sets up the start of a run: starting bonuses from permanent upgrades. */
-export function startRun(state: GameState): void {
-  for (const hook of PUBLISH_HOOKS.startRun) hook(state);
+/** Whether a `state.levels` key survives Publish thanks to a Folio upgrade. */
+function keptLevel(state: GameState, key: string): boolean {
+  return key.startsWith('letter:') && hasEffect(state, 'keepLetterMastery');
 }
 
 /**
@@ -77,9 +65,9 @@ export function publish(state: GameState, nextWorkId: WorkId): GameEvent[] {
   state.monkeys = [newMonkey(0)];
   state.nextMonkeyId = 1;
   state.levels = Object.fromEntries(
-    Object.entries(state.levels).filter(([key]) => PUBLISH_HOOKS.keepLevel.some((keep) => keep(state, key))),
+    Object.entries(state.levels).filter(([key]) => keptLevel(state, key)),
   );
-  if (!PUBLISH_HOOKS.keepVocabulary.some((keep) => keep(state))) state.vocabulary = {};
+  if (!hasEffect(state, 'keepVocabulary')) state.vocabulary = {};
   for (const progress of Object.values(state.works)) if (progress) progress.record = 0;
   state.player = newPlayerState();
   state.randomEvents.buffs = [];
@@ -88,7 +76,6 @@ export function publish(state: GameState, nextWorkId: WorkId): GameEvent[] {
   state.runCompleted = false;
   state.incomePerSecond = 0;
   state.workId = nextWorkId;
-  startRun(state);
 
   const events: GameEvent[] = [{ type: 'publish', workId: published, folios: gain }];
   refreshUnlocks(state, events);

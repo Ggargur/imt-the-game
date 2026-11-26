@@ -12,6 +12,8 @@ export function applyDemo(state: GameState, params: URLSearchParams) {
   state.levels.typingSpeed = 6;
   state.monkeys = Array.from({ length: monkeys }, (_, i) => newMonkey(i));
   state.nextMonkeyId = monkeys;
+  if (params.has('folios')) state.currencies.folios = D(params.get('folios')!);
+  for (const id of (params.get('own') ?? '').split(',').filter(Boolean)) state.folio[id] = true;
   if (params.has('complete')) {
     // One genius Monkey a few characters from the end of the Work.
     state.levels.intelligence = 300;

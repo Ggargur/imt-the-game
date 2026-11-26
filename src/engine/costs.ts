@@ -1,4 +1,5 @@
 import { BALANCE } from './data/balance';
+import { effectFactor } from './folio';
 import { level, type GameState } from './state';
 
 /** Something that slows how fast a family of purchases grows in cost. */
@@ -16,6 +17,10 @@ export const COST_GROWTH_SOURCES: CostGrowthSource[] = [
   {
     id: 'wholesale',
     factor: (state, family) => Math.pow(BALANCE.wholesaleFactor, level(state, `wholesale:${family}`)),
+  },
+  {
+    id: 'patronage',
+    factor: (state) => effectFactor(state, 'costGrowth'),
   },
 ];
 

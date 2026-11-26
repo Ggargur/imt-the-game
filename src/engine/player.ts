@@ -8,11 +8,13 @@ import { WORKS } from './works';
 export interface PlayerState {
   position: number;
   combo: number;
-  /** Total Hits the player has typed: the signal Teaching feeds on. */
+  /** Total Hits the player has typed. */
   hits: number;
+  /** Recent Hits, fading over time: the signal Teaching feeds on. */
+  teaching: number;
 }
 
-export const newPlayerState = (): PlayerState => ({ position: 0, combo: 0, hits: 0 });
+export const newPlayerState = (): PlayerState => ({ position: 0, combo: 0, hits: 0, teaching: 0 });
 
 export type TypeResult = 'hit' | 'miss' | 'ignored';
 
@@ -56,6 +58,7 @@ export function typeKey(state: GameState, key: string): { result: TypeResult } {
   state.currencies.bananas = state.currencies.bananas.add(bananas);
   player.combo += profile.paid[end] - profile.paid[pos];
   player.hits++;
+  player.teaching++;
   player.position = end >= text.length ? skipAuto(state, text, 0) : end;
   return { result: 'hit' };
 }

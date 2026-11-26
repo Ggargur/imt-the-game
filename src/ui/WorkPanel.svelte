@@ -7,6 +7,7 @@
   import BufferLine from './BufferLine.svelte';
   import PublishDialog from './PublishDialog.svelte';
   import { canPublish } from '../engine/publish';
+  import { teachingLevel, TEACHING } from '../engine/folio';
 
   let publishDialog: PublishDialog;
 
@@ -16,6 +17,7 @@
   const leadId = $derived(leader(game.s)?.id);
   const playerPos = $derived(game.s.player.position);
   const playerCombo = $derived(game.s.player.combo);
+  const teaching = $derived(teachingLevel(game.s));
 
   let typing = $state(false);
   let flash = $state<TypeResult | null>(null);
@@ -96,6 +98,9 @@
     {/if}
   </p>
 
+  {#if teaching > 0}
+    <p class="teaching" role="status">🎓 {t('teaching.active', { percent: pct(1 - TEACHING.errorFactorPerLevel ** teaching, 0) })}</p>
+  {/if}
   {#if leadId !== undefined}
     <div class="leader">
       <span class="label">👑 {t('room.leader')}</span>
@@ -123,6 +128,7 @@
   .capture { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; caret-color: transparent; pointer-events: none; }
   .player-line { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); min-height: 2.75rem; display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
   .link { border: 1px dashed var(--line); background: none; color: var(--muted); padding: 0.55rem 0.8rem; min-height: 2.75rem; }
+  .teaching { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--good); }
   .leader { margin-top: 0.6rem; padding: 0.5rem 0.7rem; background: var(--bg); border-radius: 8px; display: grid; gap: 0.2rem; font-size: 1.05rem; min-height: 3.4rem; }
   .label { font-size: 0.78rem; color: var(--muted); }
   mark { background: var(--hit); color: var(--ink); border-radius: 2px; }

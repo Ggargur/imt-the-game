@@ -4,6 +4,7 @@ import type { GameEvent } from './events';
 import type { GameState, MonkeyState } from './state';
 import { refreshUnlocks } from './unlocks';
 import { stepRandomEvents } from './randomEvents';
+import { decayTeaching } from './folio';
 import { WORKS } from './works';
 import { payoutFor, runBananas, type Payout } from './payout';
 import { typingSpeed } from './stats';
@@ -99,6 +100,7 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   refreshUnlocks(state, events);
   state.time += dt;
   state.runTime += dt;
+  decayTeaching(state, dt);
   stepRandomEvents(state, rng, options.offline ?? false, events);
   return events;
 }

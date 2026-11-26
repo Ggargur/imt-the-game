@@ -2,6 +2,7 @@ import { BALANCE } from './data/balance';
 import { adjacentKeys, categoryOf, FULL_KEYSET, isLetter, PUNCTUATION, SPACE } from './keyset';
 import { level, type GameState } from './state';
 import { buffMultiplier } from './randomEvents';
+import { effectAmount, effectFactor, teachingLevel, TEACHING } from './folio';
 
 /** Whether `ch` is Auto-typed: passed for free, never pressed. */
 export function isAutoTyped(state: GameState, ch: string): boolean {
@@ -29,7 +30,9 @@ export function typingSpeed(state: GameState): number {
  * when `ch` is next: 1 means pure chance.
  */
 export function errorFactor(state: GameState, ch: string): number {
-  let f = Math.pow(BALANCE.intelligenceErrorFactor, level(state, 'intelligence'));
+  const intelligence = level(state, 'intelligence') + effectAmount(state, 'startIntelligence');
+  let f = Math.pow(BALANCE.intelligenceErrorFactor, intelligence);
+  f *= Math.pow(TEACHING.errorFactorPerLevel, teachingLevel(state));
   if (isLetter(ch)) f *= Math.pow(BALANCE.letterMasteryErrorFactor, level(state, `letter:${ch}`));
   return Math.max(BALANCE.minErrorFactor, f);
 }
@@ -85,10 +88,16 @@ export function comboRate(state: GameState): number {
 
 /** Bananas per length² of a finished word, before global multipliers. */
 export function wordBonusValue(state: GameState): number {
-  return BALANCE.wordBonusBase * (1 + level(state, 'wordBonus') * (BALANCE.wordBonusPerLevel / BALANCE.wordBonusBase));
+  const perLevel = BALANCE.wordBonusPerLevel / BALANCE.wordBonusBase;
+  return BALANCE.wordBonusBase * (1 + level(state, 'wordBonus') * perLevel) * effectFactor(state, 'wordBonus');
 }
 
 /** Global multiplier applied to every Banana earned. */
 export function bananaMultiplier(state: GameState): number {
-  return buffMultiplier(state);
+  return buffMultiplier(state) * effectFactor(state, 'bananaMultiplier');
+}
+
+/** Everything per-position typing data depends on; typing profiles are cached by it. */
+export function statsSignature(state: GameState): string {
+  return `${JSON.stringify(state.levels)}|${Object.keys(state.folio).join(',')}|t${teachingLevel(state)}`;
 }

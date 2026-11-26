@@ -4,6 +4,7 @@
   import Shop from './Shop.svelte';
   import Settings from './Settings.svelte';
   import LetterMastery from './LetterMastery.svelte';
+  import FolioTree from './FolioTree.svelte';
   import { isNew, isUnlocked, markSeen } from '../engine/unlocks';
   import { TABS, ui, type TabDef } from './tabs.svelte';
 
@@ -38,6 +39,8 @@
   <div class="content" role="tabpanel">
     {#if ui.tab === 'mastery'}
       <LetterMastery />
+    {:else if ui.tab === 'folio'}
+      <FolioTree />
     {:else if ui.tab === 'settings'}
       <Settings />
     {:else}
