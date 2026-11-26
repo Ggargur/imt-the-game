@@ -1,10 +1,21 @@
 import { BALANCE } from './data/balance';
-import { adjacentKeys, FULL_KEYSET } from './keyset';
+import { adjacentKeys, categoryOf, FULL_KEYSET, PUNCTUATION, SPACE } from './keyset';
 import { level, type GameState } from './state';
 
-/** Keys a Monkey can press right now. */
-export function keyset(_state: GameState): string {
-  return FULL_KEYSET;
+/** Whether `ch` is Auto-typed: passed for free, never pressed. */
+export function isAutoTyped(state: GameState, ch: string): boolean {
+  const category = categoryOf(ch);
+  if (category === 'punctuation') return level(state, 'autoPunctuation') > 0;
+  if (category === 'space') return level(state, 'autoSpace') > 0;
+  return false;
+}
+
+/** Keys a Monkey can press right now: the full Keyset minus Auto-typed characters. */
+export function keyset(state: GameState): string {
+  let keys = FULL_KEYSET;
+  if (level(state, 'autoPunctuation') > 0) keys = [...keys].filter((k) => !PUNCTUATION.includes(k)).join('');
+  if (level(state, 'autoSpace') > 0) keys = keys.replace(SPACE, '');
+  return keys;
 }
 
 /** Keystrokes per second for every Monkey. */
@@ -44,6 +55,7 @@ export interface KeyOutcome {
 }
 
 export function keyOutcome(state: GameState, ch: string): KeyOutcome {
+  if (isAutoTyped(state, ch)) return { hit: 1, ghost: 0, miss: 0 };
   const keys = keyset(state);
   const n = keys.length;
   const e = errorFactor(state, ch);

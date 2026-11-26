@@ -3,7 +3,7 @@
   import { t, dec, pct } from './i18n.svelte';
   import ShopItem from './ShopItem.svelte';
   import { deskCount } from '../engine/state';
-  import { comboRate, hitChance, survivalChance, typingSpeed, wordBonusValue } from '../engine/stats';
+  import { comboRate, hitChance, keyset, survivalChance, typingSpeed, wordBonusValue } from '../engine/stats';
   import { isUnlocked } from '../engine/unlocks';
 
   const s = $derived(game.s);
@@ -57,6 +57,19 @@
         ? t('shop.muscleMemory.done')
         : t('shop.muscleMemory.effect', { unit: t(`mm.unit.${(s.levels.muscleMemory ?? 0) + 1}`) })}
     />
+    {#each ['autoPunctuation', 'autoSpace'] as id (id)}
+      <ShopItem
+        {id}
+        name={t(`shop.${id}`)}
+        levelText=""
+        effect={t('shop.autoType.effect', {
+          now: keyset(s).length,
+          next: keyset(next(id)).length,
+          pNow: pct(hitChance(s, 'e'), 2),
+          pNext: pct(hitChance(next(id), 'e'), 2),
+        })}
+      />
+    {/each}
   {/if}
 </div>
 

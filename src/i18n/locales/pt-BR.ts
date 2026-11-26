@@ -77,4 +77,9 @@ export default {
   "mm.unit.2": "Fala",
   "mm.unit.3": "Verso",
   "mm.unit.4": "Palavra",
+  "shop.autoPunctuation": "Pontuação automática",
+  "shop.autoSpace": "Espaço automático",
+  "shop.autoType.effect": "Teclado {now} → {next} teclas · Chance de Acerto {pNow} → {pNext}. Caracteres automáticos não rendem Bananas de Acerto.",
+  "shop.reason.locked": "Ainda bloqueado",
+  "shop.reason.requires": "Compre a melhoria anterior antes",
 } as Record<string, string>;

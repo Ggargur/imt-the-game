@@ -1,5 +1,5 @@
 import { level, type GameState } from './state';
-import { keyOutcome } from './stats';
+import { isAutoTyped, keyOutcome } from './stats';
 import { wordSpans } from './works/words';
 import { WORKS, type WorkId } from './works';
 
@@ -88,12 +88,13 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
   for (let i = 0; i < L; i++) {
     // Ghosted Misses cost Keystrokes but resolve nothing: a position ends in a
     // Hit or a real Miss, after 1 / (hit + miss) Keystrokes on average.
+    const auto = isAutoTyped(state, text[i]);
     const { hit, miss } = keyOutcome(state, text[i]);
     hits[i] = hit;
-    stepCost[i] = 1 / (hit + miss);
-    hazard[i + 1] = hazard[i] - Math.log(hit / (hit + miss));
+    stepCost[i] = auto ? 0 : 1 / (hit + miss);
+    hazard[i + 1] = hazard[i] - (auto ? 0 : Math.log(hit / (hit + miss)));
     cost[i + 1] = cost[i] + stepCost[i];
-    paid[i + 1] = paid[i] + 1;
+    paid[i + 1] = paid[i] + (auto ? 0 : 1);
     wordBonus[i + 1] = wordBonus[i] + finished[i];
   }
   return {

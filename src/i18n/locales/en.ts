@@ -77,4 +77,9 @@ export default {
   "mm.unit.2": "Speech",
   "mm.unit.3": "Line",
   "mm.unit.4": "Word",
+  "shop.autoPunctuation": "Auto-punctuation",
+  "shop.autoSpace": "Auto-space",
+  "shop.autoType.effect": "Keyset {now} → {next} keys · Hit chance {pNow} → {pNext}. Auto-typed characters earn no Hit Bananas.",
+  "shop.reason.locked": "Not unlocked yet",
+  "shop.reason.requires": "Buy the previous upgrade first",
 } as Record<string, string>;

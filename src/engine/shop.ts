@@ -13,6 +13,8 @@ export interface ShopItemDef {
   section: ShopSection;
   /** Hidden and unbuyable until this system unlocks. */
   system?: SystemId;
+  /** Another item that must be owned first. */
+  requires?: string;
   /** Cost-growth family, e.g. all Monkey purchases. */
   family: string;
   base: number;
@@ -34,6 +36,8 @@ export const SHOP = {
   wordBonus: item({ id: 'wordBonus', section: 'core', base: 80, rate: 1.55 }),
   ghosting: item({ id: 'ghosting', section: 'assists', system: 'assists', base: 150, rate: 1.7, maxLevel: 10 }),
   muscleMemory: item({ id: 'muscleMemory', section: 'assists', system: 'assists', base: 250, rate: 6, maxLevel: 4 }),
+  autoPunctuation: item({ id: 'autoPunctuation', section: 'assists', system: 'assists', base: 2_000, rate: 1, maxLevel: 1 }),
+  autoSpace: item({ id: 'autoSpace', section: 'assists', system: 'assists', base: 25_000, rate: 1, maxLevel: 1, requires: 'autoPunctuation' }),
   autocorrect: item({ id: 'autocorrect', section: 'assists', system: 'assists', base: 200, rate: 1.7, maxLevel: 10 }),
 } satisfies Record<string, ShopItemDef>;
 
@@ -57,11 +61,12 @@ export function cost(state: GameState, id: string): Decimal {
   return D(def.rate).pow(itemLevel(state, id)).mul(def.base);
 }
 
-export type BuyCheck = { ok: true } | { ok: false; reason: 'unaffordable' | 'desksFull' | 'maxed' | 'locked' };
+export type BuyCheck = { ok: true } | { ok: false; reason: 'unaffordable' | 'desksFull' | 'maxed' | 'locked' | 'requires' };
 
 export function canBuy(state: GameState, id: string): BuyCheck {
   const def = getItem(id);
   if (def.system && !isUnlocked(state, def.system)) return { ok: false, reason: 'locked' };
+  if (def.requires && itemLevel(state, def.requires) < 1) return { ok: false, reason: 'requires' };
   if (def.maxLevel !== undefined && itemLevel(state, id) >= def.maxLevel) return { ok: false, reason: 'maxed' };
   if (id === 'monkey' && state.monkeys.length >= deskCount(state)) return { ok: false, reason: 'desksFull' };
   if (state.currencies.bananas.lt(cost(state, id))) return { ok: false, reason: 'unaffordable' };
