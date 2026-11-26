@@ -1,7 +1,7 @@
 <script lang="ts">
   import { game } from './game.svelte';
   import { t, fmt } from './i18n.svelte';
-  import Coin from './Coin.svelte';
+  import PriceButton from './PriceButton.svelte';
   import Icon from './Icon.svelte';
   import { buyNode, canBuyNode, FOLIO_BRANCHES, FOLIO_NODES, type FolioNode } from '../engine/folio';
 
@@ -52,15 +52,21 @@
               <span class="name">{t(`folio.node.${n.id}`)}</span>
               <span class="desc">{t(`folio.effect.${n.effect.kind}`, params(n))}</span>
               {#if n.requires.length && st === 'locked'}
-                <span class="req">{t('folio.requires', { names: n.requires.map((r) => t(`folio.node.${r}`)).join(', ') })}</span>
+                <span class="req"><Icon name="lock" size={12} />{t('folio.requires', { names: n.requires.map((r) => t(`folio.node.${r}`)).join(', ') })}</span>
               {/if}
             </div>
             {#if st === 'owned'}
               <span class="have"><Icon name="check" />{t('folio.owned')}</span>
             {:else}
-              <button class:primary={canBuyNode(s, n.id).ok} disabled={!canBuyNode(s, n.id).ok} onclick={() => purchase(n.id)}>
-                <Coin kind="folio" />{n.cost}
-              </button>
+              {@const check = canBuyNode(s, n.id)}
+              <PriceButton
+                price={n.cost}
+                kind="folio"
+                ok={check.ok}
+                item={t(`folio.node.${n.id}`)}
+                reason={check.ok ? undefined : t(`folio.reason.${check.reason}`)}
+                onclick={() => purchase(n.id)}
+              />
             {/if}
           </li>
         {/each}
@@ -77,11 +83,13 @@
   .node { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
   .node:not(:has(.link)) { grid-template-columns: 1fr auto; }
   .node.owned { background: var(--bg); }
-  .node.locked { opacity: 0.6; border-style: dashed; }
+  .node.locked { border-style: dashed; background: transparent; }
+  .node.locked .name { color: var(--muted); }
+  .node.available { border-color: var(--line-strong); }
   .link { color: var(--muted); }
   .name { font-weight: 500; }
   .body { display: grid; gap: 2px; }
   .desc, .req { font-size: 13px; line-height: 18px; color: var(--muted); }
-  .have { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-size: 13px; white-space: nowrap; padding-right: 4px; }
-  button { min-width: 64px; font-variant-numeric: tabular-nums; }
+  .req { display: inline-flex; align-items: center; gap: 4px; }
+  .have { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--good); font-size: 13px; white-space: nowrap; min-width: 96px; }
 </style>

@@ -41,10 +41,14 @@
   .legend { margin: 12px 0 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; }
   .letter { display: grid; justify-content: stretch; gap: 2px; padding: 8px 4px; text-align: center; border-radius: 8px; }
-  .letter.affordable { border-color: var(--accent); }
-  .letter:disabled { opacity: 0.75; }
+  .letter.affordable { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+  .letter.affordable:hover { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+  .letter:disabled { opacity: 1; cursor: default; }
+  .letter:disabled .price { color: var(--muted); }
   .ch { font-family: var(--font-text); font-size: 20px; line-height: 24px; font-weight: 500; }
-  .lvl, .meta, .price { font-size: 11px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lvl, .meta, .price { font-size: 12px;
+    white-space: nowrap; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .meta { font-size: 11px; letter-spacing: -0.01em; }
   .price { color: var(--ink); display: inline-flex; justify-content: center; align-items: center; gap: 2px; }
   .freq { height: 4px; margin: 2px 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .bar { display: block; height: 100%; background: var(--accent); }
