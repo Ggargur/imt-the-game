@@ -82,4 +82,9 @@ export default {
   "shop.autoType.effect": "Teclado {now} → {next} teclas · Chance de Acerto {pNow} → {pNext}. Caracteres automáticos não rendem Bananas de Acerto.",
   "shop.reason.locked": "Ainda bloqueado",
   "shop.reason.requires": "Compre a melhoria anterior antes",
+  "tab.mastery": "Maestria",
+  "mastery.intro": "Cada nível de Maestria faz os Macacos errarem menos aquela letra. As letras mais comuns em {work} valem mais a pena.",
+  "mastery.letterLabel": "Letra {letter}, nível {level}, custa {cost} Bananas",
+  "mastery.frequency": "Frequência na Obra atual",
+  "mastery.legend": "Abaixo de cada letra: sua fatia da Obra · sua chance de Acerto atual.",
 } as Record<string, string>;

@@ -3,6 +3,7 @@
   import { t } from './i18n.svelte';
   import Shop from './Shop.svelte';
   import Settings from './Settings.svelte';
+  import LetterMastery from './LetterMastery.svelte';
   import { isNew, isUnlocked, markSeen, type SystemId } from '../engine/unlocks';
 
   interface Tab {
@@ -14,6 +15,7 @@
 
   const ALL_TABS: Tab[] = [
     { id: 'shop', label: 'tab.shop' },
+    { id: 'mastery', label: 'tab.mastery', system: 'letterMastery' },
     { id: 'settings', label: 'tab.settings' },
   ];
 
@@ -41,6 +43,8 @@
   <div class="content" role="tabpanel">
     {#if active === 'shop'}
       <Shop />
+    {:else if active === 'mastery'}
+      <LetterMastery />
     {:else if active === 'settings'}
       <Settings />
     {/if}

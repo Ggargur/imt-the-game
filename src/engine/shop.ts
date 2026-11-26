@@ -1,8 +1,9 @@
 import { D, type Decimal } from './decimal';
+import { LETTERS } from './keyset';
 import { deskCount, level, newMonkey, type GameState } from './state';
 import { isUnlocked, type SystemId } from './unlocks';
 
-export type ShopSection = 'core' | 'assists';
+export type ShopSection = 'core' | 'assists' | 'mastery';
 
 /** The most Desks (and so Monkeys) the MVP allows. */
 export const MAX_DESKS = 48;
@@ -41,11 +42,22 @@ export const SHOP = {
   autocorrect: item({ id: 'autocorrect', section: 'assists', system: 'assists', base: 200, rate: 1.7, maxLevel: 10 }),
 } satisfies Record<string, ShopItemDef>;
 
+/** One Letter Mastery upgrade per letter, all on the same cost curve. */
+export const LETTER_ITEMS: ShopItemDef[] = [...LETTERS].map((ch) => ({
+  id: `letter:${ch}`,
+  section: 'mastery',
+  system: 'letterMastery',
+  family: 'letters',
+  base: 500,
+  rate: 1.45,
+}));
+
 export type ShopItemId = keyof typeof SHOP;
-export const SHOP_ITEMS: ShopItemDef[] = Object.values(SHOP);
+export const SHOP_ITEMS: ShopItemDef[] = [...Object.values(SHOP), ...LETTER_ITEMS];
+const BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
 export function getItem(id: string): ShopItemDef {
-  const def = (SHOP as Record<string, ShopItemDef>)[id];
+  const def = BY_ID.get(id);
   if (!def) throw new Error(`Unknown shop item ${id}`);
   return def;
 }

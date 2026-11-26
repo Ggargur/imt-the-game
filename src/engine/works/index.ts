@@ -49,3 +49,10 @@ export const WORKS: Record<WorkId, WorkDef> = {
 };
 
 export const WORK_ORDER: WorkId[] = ['sonnet18', 'sonnet116'];
+
+/** How many times each letter appears in a Work. */
+export function letterFrequencies(workId: WorkId): Record<string, number> {
+  const freq: Record<string, number> = Object.fromEntries([...'abcdefghijklmnopqrstuvwxyz'].map((c) => [c, 0]));
+  for (const ch of WORKS[workId].text) if (ch in freq) freq[ch]++;
+  return freq;
+}

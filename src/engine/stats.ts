@@ -1,5 +1,5 @@
 import { BALANCE } from './data/balance';
-import { adjacentKeys, categoryOf, FULL_KEYSET, PUNCTUATION, SPACE } from './keyset';
+import { adjacentKeys, categoryOf, FULL_KEYSET, isLetter, PUNCTUATION, SPACE } from './keyset';
 import { level, type GameState } from './state';
 
 /** Whether `ch` is Auto-typed: passed for free, never pressed. */
@@ -27,8 +27,9 @@ export function typingSpeed(state: GameState): number {
  * Fraction of the time a Monkey does NOT deliberately press the right key
  * when `ch` is next: 1 means pure chance.
  */
-export function errorFactor(state: GameState, _ch: string): number {
-  const f = Math.pow(BALANCE.intelligenceErrorFactor, level(state, 'intelligence'));
+export function errorFactor(state: GameState, ch: string): number {
+  let f = Math.pow(BALANCE.intelligenceErrorFactor, level(state, 'intelligence'));
+  if (isLetter(ch)) f *= Math.pow(BALANCE.letterMasteryErrorFactor, level(state, `letter:${ch}`));
   return Math.max(BALANCE.minErrorFactor, f);
 }
 

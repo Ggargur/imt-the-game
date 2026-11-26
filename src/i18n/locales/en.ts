@@ -82,4 +82,9 @@ export default {
   "shop.autoType.effect": "Keyset {now} → {next} keys · Hit chance {pNow} → {pNext}. Auto-typed characters earn no Hit Bananas.",
   "shop.reason.locked": "Not unlocked yet",
   "shop.reason.requires": "Buy the previous upgrade first",
+  "tab.mastery": "Mastery",
+  "mastery.intro": "Each Letter Mastery level makes Monkeys miss that letter less. Common letters in {work} pay off most.",
+  "mastery.letterLabel": "Letter {letter}, level {level}, costs {cost} Bananas",
+  "mastery.frequency": "Frequency in the current Work",
+  "mastery.legend": "Under each letter: its share of the Work · its current Hit chance.",
 } as Record<string, string>;
