@@ -104,4 +104,6 @@ export default {
   "player.active": "You are typing.",
   "player.combo": "Your Combo: {combo}",
   "player.onlyMonkeys": "Only a monkey can write Shakespeare. Esc to stop.",
+  "nav.label": "Sections",
+  "nav.play": "Monkeys",
 } as Record<string, string>;

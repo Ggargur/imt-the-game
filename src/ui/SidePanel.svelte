@@ -4,26 +4,19 @@
   import Shop from './Shop.svelte';
   import Settings from './Settings.svelte';
   import LetterMastery from './LetterMastery.svelte';
-  import { isNew, isUnlocked, markSeen, type SystemId } from '../engine/unlocks';
+  import { isNew, isUnlocked, markSeen } from '../engine/unlocks';
+  import { TABS, ui, type TabDef } from './tabs.svelte';
 
-  interface Tab {
-    id: string;
-    label: string;
-    /** The system that must be unlocked for the tab to appear. */
-    system?: SystemId;
+  interface Props {
+    /** Phones show the tabs in the bottom bar instead. */
+    showTabs?: boolean;
   }
+  let { showTabs = true }: Props = $props();
 
-  const ALL_TABS: Tab[] = [
-    { id: 'shop', label: 'tab.shop' },
-    { id: 'mastery', label: 'tab.mastery', system: 'letterMastery' },
-    { id: 'settings', label: 'tab.settings' },
-  ];
+  const tabs = $derived((game.version, TABS.filter((tab) => !tab.system || isUnlocked(game.state, tab.system))));
 
-  const tabs = $derived((game.version, ALL_TABS.filter((tab) => !tab.system || isUnlocked(game.state, tab.system))));
-  let active = $state('shop');
-
-  function open(tab: Tab) {
-    active = tab.id;
+  export function openTab(tab: TabDef) {
+    ui.tab = tab.id;
     if (tab.system && isNew(game.state, tab.system)) {
       markSeen(game.state, tab.system);
       game.changed();
@@ -32,21 +25,23 @@
 </script>
 
 <div class="panel">
-  <div class="tabs" role="tablist">
-    {#each tabs as tab (tab.id)}
-      <button role="tab" aria-selected={active === tab.id} class:active={active === tab.id} onclick={() => open(tab)}>
-        {t(tab.label)}
-        {#if tab.system && isNew(game.s, tab.system)}<span class="new">{t('common.new')}</span>{/if}
-      </button>
-    {/each}
-  </div>
+  {#if showTabs}
+    <div class="tabs" role="tablist">
+      {#each tabs as tab (tab.id)}
+        <button role="tab" aria-selected={ui.tab === tab.id} class:active={ui.tab === tab.id} onclick={() => openTab(tab)}>
+          {t(tab.label)}
+          {#if tab.system && isNew(game.s, tab.system)}<span class="new">{t('common.new')}</span>{/if}
+        </button>
+      {/each}
+    </div>
+  {/if}
   <div class="content" role="tabpanel">
-    {#if active === 'shop'}
-      <Shop />
-    {:else if active === 'mastery'}
+    {#if ui.tab === 'mastery'}
       <LetterMastery />
-    {:else if active === 'settings'}
+    {:else if ui.tab === 'settings'}
       <Settings />
+    {:else}
+      <Shop />
     {/if}
   </div>
 </div>
@@ -58,4 +53,5 @@
   .tabs button.active { color: var(--ink); background: var(--bg); font-weight: 600; }
   .new { display: inline-block; margin-left: 0.3rem; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0.05rem 0.4rem; vertical-align: 0.1em; animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.6; } }
+  .content { padding: 0.4rem 1rem 1rem; }
 </style>

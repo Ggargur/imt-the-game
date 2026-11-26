@@ -37,3 +37,7 @@ button {
 button:disabled { cursor: not-allowed; opacity: 0.55; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html, body { overflow-x: hidden; }
+@media (max-width: 760px) {
+  button { min-height: 2.75rem; }
+}

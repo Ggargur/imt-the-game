@@ -104,4 +104,6 @@ export default {
   "player.active": "Você está digitando.",
   "player.combo": "Seu Combo: {combo}",
   "player.onlyMonkeys": "Só um macaco pode escrever Shakespeare. Esc para parar.",
+  "nav.label": "Seções",
+  "nav.play": "Macacos",
 } as Record<string, string>;
