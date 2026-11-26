@@ -74,10 +74,16 @@ class GameStore {
     this.changed();
   }
 
-  get s(): GameState {
+  /**
+   * Read-only view for components: a fresh shallow copy per version, so
+   * `$derived(game.s)` changes whenever the engine does. Nested objects keep
+   * their identity, so derive primitives from them rather than the objects.
+   * Actions must mutate `game.state`, never this view.
+   */
+  readonly s: GameState = $derived.by(() => {
     void this.version;
-    return this.state;
-  }
+    return { ...this.state };
+  });
 
   changed() {
     this.version++;

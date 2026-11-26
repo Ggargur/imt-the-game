@@ -99,4 +99,9 @@ export default {
   "golden.remaining": "faltam {seconds}s",
   "toast.event.golden.lump": "Banana Dourada! +{bananas} Bananas",
   "toast.event.golden.frenzy": "Banana Dourada! Bananas ×{multiplier} por {seconds}s",
+  "player.inputLabel": "Digite a Obra você mesmo",
+  "player.start": "Clique na Obra para digitá-la você mesmo",
+  "player.active": "Você está digitando.",
+  "player.combo": "Seu Combo: {combo}",
+  "player.onlyMonkeys": "Só um macaco pode escrever Shakespeare. Esc para parar.",
 } as Record<string, string>;

@@ -6,13 +6,14 @@
   import { deskCount, leader } from '../engine/state';
 
   const s = $derived(game.s);
-  const lead = $derived(leader(s));
+  const leadId = $derived(leader(s)?.id);
   const empty = $derived(Math.max(0, deskCount(s) - s.monkeys.length));
   /** Monkey whose Buffer is shown: hovered, focused, or tapped. */
   let inspected = $state<number | null>(null);
   let pinned = $state<number | null>(null);
   const shownId = $derived(inspected ?? pinned);
-  const shownMonkey = $derived(s.monkeys.find((m) => m.id === shownId));
+  const shownPosition = $derived(s.monkeys.find((m) => m.id === shownId)?.position);
+  const shownCombo = $derived(s.monkeys.find((m) => m.id === shownId)?.combo ?? 0);
 </script>
 
 <section class="room" aria-label={t('room.title')}>
@@ -21,9 +22,9 @@
     <span class="count">{t('room.count', { count: s.monkeys.length, desks: deskCount(s) })}</span>
   </header>
   <div class="inspect" aria-live="polite">
-    {#if shownMonkey}
-      <span class="who">{t('room.monkeyName', { id: shownMonkey.id + 1 })} · {t('room.position', { position: fmt(shownMonkey.position) })} · {t('room.combo', { combo: fmt(shownMonkey.combo) })}</span>
-      <BufferLine monkeyId={shownMonkey.id} width={50} />
+    {#if shownId !== null && shownPosition !== undefined}
+      <span class="who">{t('room.monkeyName', { id: shownId + 1 })} · {t('room.position', { position: fmt(shownPosition) })} · {t('room.combo', { combo: fmt(shownCombo) })}</span>
+      <BufferLine monkeyId={shownId} width={50} />
     {:else}
       <span class="hint">{t('room.hint')}</span>
     {/if}
@@ -34,7 +35,7 @@
         <button
           class="desk"
           class:selected={pinned === monkey.id}
-          aria-label={t('room.monkeyName', { id: monkey.id + 1 }) + (lead?.id === monkey.id ? ` (${t('room.leader')})` : '')}
+          aria-label={t('room.monkeyName', { id: monkey.id + 1 }) + (leadId === monkey.id ? ` (${t('room.leader')})` : '')}
           aria-pressed={pinned === monkey.id}
           onmouseenter={() => (inspected = monkey.id)}
           onmouseleave={() => (inspected = null)}
@@ -42,7 +43,7 @@
           onblur={() => (inspected = null)}
           onclick={() => (pinned = pinned === monkey.id ? null : monkey.id)}
         >
-          <MonkeySvg id={monkey.id} leader={lead?.id === monkey.id} />
+          <MonkeySvg id={monkey.id} leader={leadId === monkey.id} />
         </button>
       </li>
     {/each}

@@ -99,4 +99,9 @@ export default {
   "golden.remaining": "{seconds}s left",
   "toast.event.golden.lump": "Golden Banana! +{bananas} Bananas",
   "toast.event.golden.frenzy": "Golden Banana! Bananas ×{multiplier} for {seconds}s",
+  "player.inputLabel": "Type the Work yourself",
+  "player.start": "Click the Work to type it yourself",
+  "player.active": "You are typing.",
+  "player.combo": "Your Combo: {combo}",
+  "player.onlyMonkeys": "Only a monkey can write Shakespeare. Esc to stop.",
 } as Record<string, string>;
