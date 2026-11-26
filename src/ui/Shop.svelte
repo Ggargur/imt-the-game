@@ -96,5 +96,6 @@
 </div>
 
 <style>
-  h3 { margin: 0.9rem 0 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  h3 { margin: 16px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+  h3:first-child { margin-top: 8px; }
 </style>

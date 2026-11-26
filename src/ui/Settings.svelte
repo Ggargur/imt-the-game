@@ -79,17 +79,17 @@
 </div>
 
 <style>
-  .settings { display: grid; gap: 1rem; padding-top: 0.5rem; }
-  .row small { display: block; color: var(--muted); font-size: 0.8rem; }
-  input[type='checkbox'] { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); flex: none; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  select { font: inherit; padding: 0.35rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
-  section { display: grid; gap: 0.5rem; }
-  h3 { margin: 0; font-size: 0.95rem; }
-  textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.75rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem; resize: vertical; }
-  .ok { color: var(--good); margin: 0; }
-  .error { color: var(--bad); margin: 0; }
+  .settings { display: grid; gap: 20px; padding-top: 8px; }
+  .row small { display: block; color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 2px; }
+  input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  section { display: grid; gap: 8px; }
+  h3 { margin: 0; font-size: 15px; font-weight: 500; }
+  textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+  .ok { color: var(--good); margin: 0; font-size: 13px; }
+  .error { color: var(--bad); margin: 0; font-size: 13px; }
   .danger { border-color: var(--bad); color: var(--bad); }
-  .buttons { display: flex; gap: 0.5rem; }
+  .buttons { display: flex; gap: 8px; }
   p { margin: 0; }
 </style>

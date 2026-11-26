@@ -36,7 +36,9 @@
 </div>
 
 <style>
-  .toasts { position: fixed; right: max(1rem, env(safe-area-inset-right)); top: max(1rem, env(safe-area-inset-top)); display: grid; gap: 0.5rem; z-index: 50; max-width: min(360px, calc(100vw - 2rem)); }
-  .toast { text-align: left; background: var(--panel); border: 1px solid var(--accent); border-left-width: 4px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.15); padding: 0.6rem 0.8rem; animation: in 0.25s ease-out; }
+  .toasts { position: fixed; right: max(16px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top, 0px) + 72px); display: grid; gap: 8px; z-index: 50; max-width: min(360px, calc(100vw - 32px)); }
+  .toast { justify-content: flex-start; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); padding: 12px 16px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; animation: in 300ms var(--ease); }
+  .toast.milestone, .toast.achievement, .toast.eventOutcome { border-left: 2px solid var(--accent); }
   @keyframes in { from { transform: translateY(-8px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 </style>

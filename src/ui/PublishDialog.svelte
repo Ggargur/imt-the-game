@@ -38,7 +38,7 @@
 
 <dialog bind:this={dialog} aria-labelledby="publish-title">
   {#if mode === 'celebrate'}
-    <h2 id="publish-title">🎉 {t('completion.title', { work: work.title })}</h2>
+    <h2 id="publish-title">{t('completion.title', { work: work.title })}</h2>
     <p>{t('completion.body')}</p>
     <blockquote class="full">{work.text}</blockquote>
     <div class="buttons">
@@ -86,16 +86,17 @@
 </dialog>
 
 <style>
-  dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); max-width: min(640px, calc(100vw - 2rem)); padding: 1.2rem 1.4rem; }
+  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); max-width: min(640px, calc(100vw - 32px)); padding: 20px 24px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
   dialog::backdrop { background: rgb(0 0 0 / 0.45); }
-  h2 { margin-top: 0; font-family: var(--font-text); }
-  h3 { margin: 0.4rem 0; font-size: 0.9rem; }
-  .full { font-family: var(--font-text); font-size: 1rem; line-height: 1.6; max-height: 40vh; overflow: auto; margin: 0.8rem 0; padding: 0.7rem 1rem; background: var(--bg); border-left: 4px solid var(--accent); border-radius: 6px; }
-  .gain { font-size: 1.1rem; font-weight: 600; }
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem 1rem; }
-  ul { margin: 0; padding-left: 1.1rem; color: var(--muted); }
-  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0.8rem 0; display: grid; gap: 0.3rem; }
-  label { display: flex; gap: 0.5rem; align-items: center; min-height: 2.2rem; }
+  h2 { margin: 0 0 12px; font-family: var(--font-text); font-size: 24px; font-weight: 500; }
+  h3 { margin: 8px 0; font-size: 14px; font-weight: 500; }
+  .full { font-family: var(--font-text); font-size: 16px; line-height: 26px; max-height: 40vh; overflow: auto; margin: 12px 0; padding: 12px 16px; background: var(--bg); border-left: 2px solid var(--accent); border-radius: 0 8px 8px 0; }
+  .gain { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
+  ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; padding: 8px 12px 12px; display: grid; gap: 4px; }
+  legend { padding: 0 4px; color: var(--muted); font-size: 13px; }
+  label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
   small { color: var(--muted); }
-  .buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 </style>

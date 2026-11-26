@@ -83,18 +83,18 @@
 </section>
 
 <style>
-  .room { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-  h2 { margin: 0; font-size: 1.1rem; }
-  .count { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .inspect { min-height: 3.2rem; margin: 0.5rem 0; padding: 0.4rem 0.6rem; background: var(--bg); border-radius: 8px; display: grid; gap: 0.15rem; font-size: 0.95rem; }
-  .who { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-  .hint { color: var(--muted); font-size: 0.88rem; align-self: center; }
-  .desks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.4rem; }
-  .desk { width: 100%; aspect-ratio: 1; padding: 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; }
+  .room { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px 20px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  h2 { margin: 0; font-size: 17px; font-weight: 500; }
+  .count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .inspect { min-height: 56px; margin: 12px 0; padding: 8px 12px; background: var(--bg); border-radius: 8px; display: grid; gap: 4px; font-size: 15px; }
+  .who { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); font-size: 13px; align-self: center; }
+  .desks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+  .desk { width: 100%; aspect-ratio: 1; padding: 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; }
   .desk.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
-  .release { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; font-size: 0.85rem; margin-top: 0.2rem; }
-  .release button { padding: 0.25rem 0.6rem; }
+  .release { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; margin-top: 4px; }
+  .release button { padding: 4px 12px; }
   .danger { border-color: var(--bad); color: var(--bad); }
-  .empty { border-style: dashed; color: var(--muted); font-size: 0.7rem; text-align: center; }
+  .empty { border-style: dashed; color: var(--muted); font-size: 11px; text-align: center; }
 </style>

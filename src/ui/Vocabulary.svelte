@@ -32,15 +32,16 @@
 </ul>
 
 <style>
-  .intro, .empty { color: var(--muted); font-size: 0.85rem; }
-  h3 { margin: 0.9rem 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .intro, .empty { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .intro { margin: 8px 0 0; }
+  h3 { margin: 16px 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-  .chips li { font-family: var(--font-text); background: color-mix(in srgb, var(--good) 12%, transparent); border: 1px solid var(--good); border-radius: 999px; padding: 0.1rem 0.55rem; }
-  .progress { display: grid; gap: 0.35rem; }
-  .progress li { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: 0.5rem; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips li { font-family: var(--font-text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+  .progress { display: grid; gap: 8px; }
+  .progress li { display: grid; grid-template-columns: 104px 1fr auto; gap: 8px; align-items: center; }
   .word { font-family: var(--font-text); overflow: hidden; text-overflow: ellipsis; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--accent); }
-  .num { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>

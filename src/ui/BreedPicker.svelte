@@ -2,6 +2,7 @@
   import { game } from './game.svelte';
   import { t, fmt, dec } from './i18n.svelte';
   import MonkeySvg from './MonkeySvg.svelte';
+  import Coin from './Coin.svelte';
   import { BREED_IDS, BREEDS, type BreedId } from '../engine/breeds';
   import { buyMonkey, canBuyMonkey, monkeyCost } from '../engine/shop';
   import { deskCount } from '../engine/state';
@@ -18,7 +19,7 @@
 
 <div class="picker">
   <div class="head">
-    <strong>{t('shop.monkey')}</strong>
+    <span class="title">{t('shop.monkey')}</span>
     <span class="count">{t('shop.monkeyCount', { count: s.monkeys.length, desks: deskCount(s) })}</span>
   </div>
   <ul>
@@ -28,7 +29,7 @@
       <li>
         <span class="face"><MonkeySvg id={7} {breed} typing={false} /></span>
         <span class="info">
-          <strong>{t(`breed.${breed}`)}</strong>
+          <span class="breed">{t(`breed.${breed}`)}</span>
           <span class="stats">
             <span class:good={b.speed > 1} class:bad={b.speed < 1}>{t('breed.speed')} {rel(b.speed)}</span>
             <span class:good={b.errorFactor < 1} class:bad={b.errorFactor > 1}>{t('breed.errors')} {rel(b.errorFactor)}</span>
@@ -36,7 +37,7 @@
           </span>
         </span>
         <button class:primary={check.ok} disabled={!check.ok} onclick={() => purchase(breed)} title={check.ok ? '' : t(`shop.reason.${check.reason}`)}>
-          🍌 {fmt(monkeyCost(s, breed))}
+          <Coin />{fmt(monkeyCost(s, breed))}
         </button>
       </li>
     {/each}
@@ -45,16 +46,17 @@
 </div>
 
 <style>
-  .picker { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
-  .head { display: flex; gap: 0.5rem; align-items: baseline; }
-  .count { color: var(--muted); font-size: 0.85rem; }
-  ul { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
-  li { display: grid; grid-template-columns: 30px 1fr auto; gap: 0.5rem; align-items: center; }
-  .face { width: 30px; height: 30px; }
+  .picker { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .head { display: flex; gap: 8px; align-items: baseline; }
+  .title, .breed { font-weight: 500; }
+  .count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+  li { display: grid; grid-template-columns: 32px 1fr auto; gap: 8px; align-items: center; }
+  .face { width: 32px; height: 32px; }
   .info { display: grid; min-width: 0; }
-  .stats { display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .good { color: var(--good); }
   .bad { color: var(--bad); }
-  li button { padding: 0.35rem 0.6rem; white-space: nowrap; min-width: 5.5rem; }
-  .reason { color: var(--bad); font-size: 0.82rem; margin: 0.3rem 0 0; }
+  li button { padding: 4px 12px; min-height: 36px; white-space: nowrap; min-width: 96px; font-variant-numeric: tabular-nums; }
+  .reason { color: var(--bad); font-size: 13px; margin: 8px 0 0; }
 </style>

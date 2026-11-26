@@ -1,6 +1,8 @@
 <script lang="ts">
   import { game } from './game.svelte';
   import { t, fmt } from './i18n.svelte';
+  import Coin from './Coin.svelte';
+  import Icon from './Icon.svelte';
   import { buyNode, canBuyNode, FOLIO_BRANCHES, FOLIO_NODES, type FolioNode } from '../engine/folio';
 
   const s = $derived(game.s);
@@ -42,22 +44,22 @@
       <ol>
         {#each nodes as n (n.id)}
           {@const st = status(n.id)}
-          <li class="node {st}" style:margin-left="{depth(n) * 0.6}rem">
+          <li class="node {st}" style:margin-left="{depth(n) * 12}px">
             {#if n.requires.length}
               <span class="link" aria-hidden="true">↳</span>
             {/if}
             <div class="body">
-              <strong>{t(`folio.node.${n.id}`)}</strong>
+              <span class="name">{t(`folio.node.${n.id}`)}</span>
               <span class="desc">{t(`folio.effect.${n.effect.kind}`, params(n))}</span>
               {#if n.requires.length && st === 'locked'}
                 <span class="req">{t('folio.requires', { names: n.requires.map((r) => t(`folio.node.${r}`)).join(', ') })}</span>
               {/if}
             </div>
             {#if st === 'owned'}
-              <span class="owned">✓ {t('folio.owned')}</span>
+              <span class="have"><Icon name="check" />{t('folio.owned')}</span>
             {:else}
               <button class:primary={canBuyNode(s, n.id).ok} disabled={!canBuyNode(s, n.id).ok} onclick={() => purchase(n.id)}>
-                📜 {n.cost}
+                <Coin kind="folio" />{n.cost}
               </button>
             {/if}
           </li>
@@ -68,17 +70,18 @@
 </div>
 
 <style>
-  .intro { color: var(--muted); font-size: 0.85rem; }
-  .tree { display: grid; gap: 0.8rem; }
-  h3 { margin: 0 0 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-  .node { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; padding: 0.45rem 0.55rem; border: 1px solid var(--line); border-radius: 8px; }
+  .intro { color: var(--muted); font-size: 13px; line-height: 20px; margin: 8px 0 16px; }
+  .tree { display: grid; gap: 20px; }
+  h3 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .node { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
   .node:not(:has(.link)) { grid-template-columns: 1fr auto; }
-  .node.owned { border-color: var(--good); background: color-mix(in srgb, var(--good) 8%, transparent); }
+  .node.owned { background: var(--bg); }
   .node.locked { opacity: 0.6; border-style: dashed; }
   .link { color: var(--muted); }
-  .body { display: grid; gap: 0.1rem; }
-  .desc, .req { font-size: 0.8rem; color: var(--muted); }
-  .req { font-style: italic; }
-  .owned { color: var(--good); font-size: 0.85rem; white-space: nowrap; }
+  .name { font-weight: 500; }
+  .body { display: grid; gap: 2px; }
+  .desc, .req { font-size: 13px; line-height: 18px; color: var(--muted); }
+  .have { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-size: 13px; white-space: nowrap; padding-right: 4px; }
+  button { min-width: 64px; font-variant-numeric: tabular-nums; }
 </style>

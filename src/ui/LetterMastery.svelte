@@ -5,6 +5,7 @@
   import { hitChance } from '../engine/stats';
   import { letterFrequencies, WORKS } from '../engine/works';
   import { LETTERS } from '../engine/keyset';
+  import Coin from './Coin.svelte';
 
   const s = $derived(game.s);
   const freq = $derived(letterFrequencies(s.workId));
@@ -29,21 +30,22 @@
         <span class="bar" style:width="{(freq[ch] / maxFreq) * 100}%"></span>
       </span>
       <span class="meta">{pct(freq[ch] / total, 1)} · {pct(hitChance(s, ch), 1)}</span>
-      <span class="price">🍌 {fmt(cost(s, id))}</span>
+      <span class="price"><Coin />{fmt(cost(s, id))}</span>
     </button>
   {/each}
 </div>
 <p class="legend">{t('mastery.legend')}</p>
 
 <style>
-  .intro, .legend { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.35rem; }
-  .letter { display: grid; gap: 0.1rem; padding: 0.35rem; text-align: center; border-radius: 8px; }
+  .intro, .legend { color: var(--muted); font-size: 13px; line-height: 20px; margin: 8px 0 12px; }
+  .legend { margin: 12px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; }
+  .letter { display: grid; justify-content: stretch; gap: 2px; padding: 8px 4px; text-align: center; border-radius: 8px; }
   .letter.affordable { border-color: var(--accent); }
   .letter:disabled { opacity: 0.75; }
-  .ch { font-family: var(--font-text); font-size: 1.3rem; font-weight: 700; }
-  .lvl, .meta, .price { font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .price { color: var(--ink); }
-  .freq { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .ch { font-family: var(--font-text); font-size: 20px; line-height: 24px; font-weight: 500; }
+  .lvl, .meta, .price { font-size: 11px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .price { color: var(--ink); display: inline-flex; justify-content: center; align-items: center; gap: 2px; }
+  .freq { height: 4px; margin: 2px 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .bar { display: block; height: 100%; background: var(--accent); }
 </style>

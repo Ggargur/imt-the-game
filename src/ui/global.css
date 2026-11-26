@@ -1,6 +1,7 @@
 :root {
   --bg: #f6f0e1;
   --panel: #fffaf0;
+  --raised: #f1e9d6;
   --ink: #2b2118;
   --muted: #7a6a58;
   --line: #e3d6bd;
@@ -11,12 +12,14 @@
   --hit: #f4d58d;
   --font-text: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1c1712;
     --panel: #26201a;
+    --raised: #2f2820;
     --ink: #efe5d3;
     --muted: #a8977f;
     --line: #3b3127;
@@ -30,14 +33,23 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; }
+h1, h2, h3, strong, b { font-weight: 500; }
 button {
   font: inherit; color: inherit; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
 }
+button:hover:not(:disabled) { background: var(--raised); }
+button:active:not(:disabled) { transform: scale(0.98); }
 button:disabled { cursor: not-allowed; opacity: 0.55; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 html, body { overflow-x: hidden; }
 @media (max-width: 760px) {
-  button { min-height: 2.75rem; }
+  button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
 }

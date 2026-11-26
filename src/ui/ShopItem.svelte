@@ -3,6 +3,7 @@
   import { t, fmt } from './i18n.svelte';
   import { buy, canBuy, cost, itemLevel } from '../engine/shop';
   import type { Snippet } from 'svelte';
+  import Coin from './Coin.svelte';
 
   interface Props {
     id: string;
@@ -42,7 +43,7 @@
     {#if !check.ok && check.reason === 'maxed'}
       {t('shop.owned')}
     {:else}
-      🍌 {fmt(price)}
+      <Coin />{fmt(price)}
     {/if}
   </button>
   {#if !check.ok && check.reason !== 'unaffordable' && check.reason !== 'maxed'}
@@ -51,11 +52,11 @@
 </div>
 
 <style>
-  .item { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.8rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
-  .item.highlight { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; padding-inline: 0.5rem; }
-  .name { font-weight: 600; }
-  .lvl { color: var(--muted); font-weight: 400; font-size: 0.85rem; margin-left: 0.3rem; }
-  .effect { color: var(--muted); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
-  .buy { min-width: 6.5rem; min-height: 2.6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .reason { grid-column: 1 / -1; color: var(--bad); font-size: 0.82rem; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .item.highlight { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; padding-inline: 8px; }
+  .name { font-weight: 500; }
+  .lvl { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .effect { color: var(--muted); font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  .buy { min-width: 96px; min-height: 40px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .reason { grid-column: 1 / -1; color: var(--bad); font-size: 13px; }
 </style>
