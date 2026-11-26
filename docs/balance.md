@@ -18,7 +18,7 @@ Active play is modelled as the player typing N correct characters per second (`-
 
 ## Targets
 
-| Milestone | Sonnet 18, active play | Sonnet 18, idle (5 seeds) |
+| Milestone | Sonnet 18, active play | Sonnet 18, idle |
 |-----------|------------------------|-----------------|
 | 10% (Assists) | ~10–15 min | ~20 min |
 | 25% (Letter Mastery) | ~25–30 min | ~35 min |

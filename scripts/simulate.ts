@@ -29,6 +29,21 @@ function arg(name: string, fallback?: string): string | undefined {
   return next && !next.startsWith('--') ? next : 'true';
 }
 
+if (process.argv.includes('--help')) {
+  console.log(`Usage: npm run simulate -- [options]
+
+  --strategy cheapest|value   purchase strategy (default: cheapest)
+  --seed N                    first seed (default: 1)
+  --seeds N                   number of seeds; reports min/median/max (default: 1)
+  --works a,b                 Works to play in order (default: sonnet18,sonnet116)
+  --max-hours H               give up on a Work after H game hours (default: 48)
+  --player-cps N              active play: the player types N correct characters/s
+  --player-minutes M          ...for the first M minutes of each Work (default: all)
+  --timeline                  print the purchase timeline of the first seed
+  --csv FILE                  write income samples of the first seed as CSV`);
+  process.exit(0);
+}
+
 const strategy = STRATEGIES[arg('strategy', 'cheapest')!];
 if (!strategy) throw new Error(`Unknown strategy; choose one of ${Object.keys(STRATEGIES).join(', ')}`);
 const firstSeed = Number(arg('seed', '1'));
