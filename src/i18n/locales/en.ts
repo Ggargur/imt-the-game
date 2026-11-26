@@ -95,4 +95,8 @@ export default {
   "family.typingSpeed": "Typing Speed",
   "family.intelligence": "Intelligence",
   "family.letters": "Letter Mastery",
+  "golden.label": "Golden Banana! Click it",
+  "golden.remaining": "{seconds}s left",
+  "toast.event.golden.lump": "Golden Banana! +{bananas} Bananas",
+  "toast.event.golden.frenzy": "Golden Banana! Bananas ×{multiplier} for {seconds}s",
 } as Record<string, string>;

@@ -1,6 +1,7 @@
 import { BALANCE } from './data/balance';
 import { adjacentKeys, categoryOf, FULL_KEYSET, isLetter, PUNCTUATION, SPACE } from './keyset';
 import { level, type GameState } from './state';
+import { buffMultiplier } from './randomEvents';
 
 /** Whether `ch` is Auto-typed: passed for free, never pressed. */
 export function isAutoTyped(state: GameState, ch: string): boolean {
@@ -88,6 +89,6 @@ export function wordBonusValue(state: GameState): number {
 }
 
 /** Global multiplier applied to every Banana earned. */
-export function bananaMultiplier(_state: GameState): number {
-  return 1;
+export function bananaMultiplier(state: GameState): number {
+  return buffMultiplier(state);
 }

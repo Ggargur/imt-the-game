@@ -4,6 +4,7 @@ import { Rng } from './rng';
 import type { GameEvent } from './events';
 import type { GameState, MonkeyState } from './state';
 import { refreshUnlocks } from './unlocks';
+import { stepRandomEvents } from './randomEvents';
 import { WORKS } from './works';
 import { bananaMultiplier, comboRate, typingSpeed, wordBonusValue } from './stats';
 
@@ -86,9 +87,18 @@ function checkMilestones(state: GameState, events: GameEvent[]): void {
   }
 }
 
+export interface TickOptions {
+  /** Fast-forwarding time spent away: no clickable Events spawn. */
+  offline?: boolean;
+}
+
+/** Seconds over which the income estimate is smoothed. */
+const INCOME_SMOOTHING = 10;
+
 /** Advances the game by `dt` seconds and reports what happened. */
-export function tick(state: GameState, dt: number): GameEvent[] {
+export function tick(state: GameState, dt: number, options: TickOptions = {}): GameEvent[] {
   const events: GameEvent[] = [];
+  let earned = 0;
   const rng = new Rng(state.rng);
   const profile = getProfile(state, state.workId);
   const progress = state.works[state.workId]!;
@@ -97,14 +107,18 @@ export function tick(state: GameState, dt: number): GameEvent[] {
   for (const monkey of state.monkeys) {
     const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, payout, rng);
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
+    earned += totals.bananas;
     progress.record = Math.max(progress.record, totals.furthest);
     if (totals.completed && !progress.completed) {
       progress.completed = true;
       events.push({ type: 'completion', workId: state.workId, monkeyId: monkey.id });
     }
   }
+  const k = Math.min(1, dt / INCOME_SMOOTHING);
+  state.incomePerSecond += (earned / dt - state.incomePerSecond) * k;
   checkMilestones(state, events);
   refreshUnlocks(state, events);
   state.time += dt;
+  stepRandomEvents(state, rng, options.offline ?? false, events);
   return events;
 }

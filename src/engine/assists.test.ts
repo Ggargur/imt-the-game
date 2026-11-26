@@ -74,7 +74,7 @@ describe('sampling with Assists', () => {
     const text = WORKS.sonnet18.text;
     const sampled = { record: [] as number[], bananas: [] as number[] };
     const reference = { record: [] as number[], bananas: [] as number[] };
-    for (let seed = 1; seed <= 120; seed++) {
+    for (let seed = 1; seed <= 400; seed++) {
       const s = newGame(seed);
       s.levels.intelligence = 12;
       s.levels.ghosting = 6;

@@ -13,6 +13,9 @@
       }
       case 'unlock':
         return t('toast.unlock', { system: t(`system.${event.system}`) });
+      case 'eventOutcome':
+        if (event.bananas !== undefined) return t(`toast.event.${event.defId}.${event.outcome}`, { bananas: fmt(event.bananas) });
+        return t(`toast.event.${event.defId}.${event.outcome}`, { multiplier: event.multiplier ?? 1, seconds: event.duration ?? 0 });
       default:
         return describeExtra(event);
     }

@@ -93,7 +93,8 @@ class GameStore {
   emit(events: GameEvent[]) {
     if (!events.length) return;
     for (const event of events) {
-      if (event.type === 'completion') continue; // the Completion dialog announces it
+      // Completion has its own dialog; spawns are visible on screen.
+      if (event.type === 'completion' || event.type === 'eventSpawn') continue;
       this.toasts = [...this.toasts.slice(-4), { id: this.toastId++, event }];
       const id = this.toastId - 1;
       setTimeout(() => this.dismiss(id), 6000);

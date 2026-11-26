@@ -1,5 +1,6 @@
 import { D, type Decimal } from './decimal';
 import { seedRng, type RngState } from './rng';
+import { newRandomEventsState, type RandomEventsState } from './randomEvents';
 import type { SystemId } from './unlocks';
 import type { WorkId } from './works';
 
@@ -37,6 +38,9 @@ export interface GameState {
   folio: Record<string, true>;
   /** Unlocked systems; 'new' until the player first opens them. */
   unlocks: Partial<Record<SystemId, 'new' | 'seen'>>;
+  randomEvents: RandomEventsState;
+  /** Smoothed Bananas per second from typing, used to scale rewards. */
+  incomePerSecond: number;
 }
 
 export function newMonkey(id: number): MonkeyState {
@@ -55,6 +59,8 @@ export function newGame(seed: number = Date.now()): GameState {
     levels: {},
     folio: {},
     unlocks: {},
+    randomEvents: newRandomEventsState(),
+    incomePerSecond: 0,
   };
 }
 

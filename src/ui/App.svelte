@@ -6,6 +6,7 @@
   import SidePanel from './SidePanel.svelte';
   import MonkeyRoom from './MonkeyRoom.svelte';
   import Toasts from './Toasts.svelte';
+  import GoldenBanana from './GoldenBanana.svelte';
 
   onMount(() => {
     game.start();
@@ -18,6 +19,7 @@
 <div class="app">
   <header class="top">
     <h1>{t('app.title')}</h1>
+    <GoldenBanana />
     <div class="bananas" aria-live="off">🍌 <strong>{fmt(game.s.currencies.bananas)}</strong> <span>{t('currency.bananas')}</span></div>
   </header>
   <div class="columns">

@@ -5,4 +5,13 @@ import type { WorkId } from './works';
 export type GameEvent =
   | { type: 'milestone'; workId: WorkId; milestoneId: string }
   | { type: 'unlock'; system: SystemId }
-  | { type: 'completion'; workId: WorkId; monkeyId: number };
+  | { type: 'completion'; workId: WorkId; monkeyId: number }
+  | { type: 'eventSpawn'; defId: string }
+  | {
+      type: 'eventOutcome';
+      defId: string;
+      outcome: string;
+      bananas?: number;
+      multiplier?: number;
+      duration?: number;
+    };
