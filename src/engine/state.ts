@@ -48,3 +48,12 @@ export const level = (state: GameState, id: string): number => state.levels[id] 
 
 /** Desks owned: the starting Desk plus those bought. */
 export const deskCount = (state: GameState): number => 1 + level(state, 'desk');
+
+/** The Monkey furthest into the Work right now (ties go to the longer Combo). */
+export function leader(state: GameState): MonkeyState | undefined {
+  let best: MonkeyState | undefined;
+  for (const m of state.monkeys) {
+    if (!best || m.position > best.position || (m.position === best.position && m.combo > best.combo)) best = m;
+  }
+  return best;
+}

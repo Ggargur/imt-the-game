@@ -3,6 +3,9 @@ import { deskCount, level, newMonkey, type GameState } from './state';
 
 export type ShopSection = 'core';
 
+/** The most Desks (and so Monkeys) the MVP allows. */
+export const MAX_DESKS = 48;
+
 /** A Banana purchase. Cost of the next level is base × rate^level. */
 export interface ShopItemDef {
   id: string;
@@ -21,7 +24,7 @@ const item = (def: Omit<ShopItemDef, 'family'> & { family?: string }): ShopItemD
 
 export const SHOP = {
   monkey: item({ id: 'monkey', section: 'core', base: 15, rate: 1.35 }),
-  desk: item({ id: 'desk', section: 'core', base: 40, rate: 1.9 }),
+  desk: item({ id: 'desk', section: 'core', base: 40, rate: 1.9, maxLevel: MAX_DESKS - 1 }),
   typingSpeed: item({ id: 'typingSpeed', section: 'core', base: 10, rate: 1.3 }),
   intelligence: item({ id: 'intelligence', section: 'core', base: 12, rate: 1.28 }),
   comboMultiplier: item({ id: 'comboMultiplier', section: 'core', base: 60, rate: 1.6 }),

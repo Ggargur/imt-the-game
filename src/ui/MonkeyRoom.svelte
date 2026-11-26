@@ -1,0 +1,67 @@
+<script lang="ts">
+  import { game } from './game.svelte';
+  import { t, fmt } from './i18n.svelte';
+  import MonkeySvg from './MonkeySvg.svelte';
+  import BufferLine from './BufferLine.svelte';
+  import { deskCount, leader } from '../engine/state';
+
+  const s = $derived(game.s);
+  const lead = $derived(leader(s));
+  const empty = $derived(Math.max(0, deskCount(s) - s.monkeys.length));
+  /** Monkey whose Buffer is shown: hovered, focused, or tapped. */
+  let inspected = $state<number | null>(null);
+  let pinned = $state<number | null>(null);
+  const shownId = $derived(inspected ?? pinned);
+  const shownMonkey = $derived(s.monkeys.find((m) => m.id === shownId));
+</script>
+
+<section class="room" aria-label={t('room.title')}>
+  <header>
+    <h2>{t('room.title')}</h2>
+    <span class="count">{t('room.count', { count: s.monkeys.length, desks: deskCount(s) })}</span>
+  </header>
+  <div class="inspect" aria-live="polite">
+    {#if shownMonkey}
+      <span class="who">{t('room.monkeyName', { id: shownMonkey.id + 1 })} · {t('room.position', { position: fmt(shownMonkey.position) })} · {t('room.combo', { combo: fmt(shownMonkey.combo) })}</span>
+      <BufferLine monkeyId={shownMonkey.id} width={50} />
+    {:else}
+      <span class="hint">{t('room.hint')}</span>
+    {/if}
+  </div>
+  <ul class="desks">
+    {#each s.monkeys as monkey (monkey.id)}
+      <li>
+        <button
+          class="desk"
+          class:selected={pinned === monkey.id}
+          aria-label={t('room.monkeyName', { id: monkey.id + 1 }) + (lead?.id === monkey.id ? ` (${t('room.leader')})` : '')}
+          aria-pressed={pinned === monkey.id}
+          onmouseenter={() => (inspected = monkey.id)}
+          onmouseleave={() => (inspected = null)}
+          onfocus={() => (inspected = monkey.id)}
+          onblur={() => (inspected = null)}
+          onclick={() => (pinned = pinned === monkey.id ? null : monkey.id)}
+        >
+          <MonkeySvg id={monkey.id} leader={lead?.id === monkey.id} />
+        </button>
+      </li>
+    {/each}
+    {#each { length: empty } as _, i (i)}
+      <li><div class="desk empty" title={t('room.emptyDesk')}><span>{t('room.emptyDesk')}</span></div></li>
+    {/each}
+  </ul>
+</section>
+
+<style>
+  .room { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  h2 { margin: 0; font-size: 1.1rem; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .inspect { min-height: 3.2rem; margin: 0.5rem 0; padding: 0.4rem 0.6rem; background: var(--bg); border-radius: 8px; display: grid; gap: 0.15rem; font-size: 0.95rem; }
+  .who { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); font-size: 0.88rem; align-self: center; }
+  .desks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.4rem; }
+  .desk { width: 100%; aspect-ratio: 1; padding: 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; }
+  .desk.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .empty { border-style: dashed; color: var(--muted); font-size: 0.7rem; text-align: center; }
+</style>

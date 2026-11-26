@@ -1,6 +1,7 @@
 import { decodeSave, encodeSave, loadOrNewGame } from '../engine/save';
 import type { GameState } from '../engine/state';
 import { tick } from '../engine/tick';
+import { applyDemo } from './demo';
 
 const SAVE_KEY = 'imt-save';
 const AUTOSAVE_SECONDS = 10;
@@ -37,6 +38,8 @@ class GameStore {
     if (loaded.error) console.warn('Save could not be loaded; starting a new game.', loaded.error);
     this.state = loaded.state;
     this.loadedSavedAt = loaded.savedAt;
+    const params = new URLSearchParams(location.search);
+    if (import.meta.env.DEV && params.has('demo')) applyDemo(this.state, params);
   }
 
   save() {

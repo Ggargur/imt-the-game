@@ -4,6 +4,7 @@
   import { t, fmt } from './i18n.svelte';
   import WorkPanel from './WorkPanel.svelte';
   import SidePanel from './SidePanel.svelte';
+  import MonkeyRoom from './MonkeyRoom.svelte';
 
   onMount(() => {
     game.start();
@@ -21,6 +22,7 @@
   <div class="columns">
     <main class="left">
       <WorkPanel />
+      <MonkeyRoom />
     </main>
     <aside class="right">
       <SidePanel />

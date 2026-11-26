@@ -44,4 +44,12 @@ export default {
   "shop.comboMultiplier.effect": "Com Combo 50: ×{now} → ×{next}",
   "shop.wordBonus": "Bônus de Palavra",
   "shop.wordBonus.effect": "Uma palavra de 5 letras paga {now} → {next}",
+  "room.title": "Sala dos Macacos",
+  "room.count": "{count} Macacos · {desks} Mesas",
+  "room.monkeyName": "Macaco nº {id}",
+  "room.position": "Posição {position}",
+  "room.combo": "Combo {combo}",
+  "room.hint": "Passe o mouse ou toque num Macaco para ler o que ele digitou.",
+  "room.leader": "Líder",
+  "room.emptyDesk": "Mesa vazia",
 } as Record<string, string>;
