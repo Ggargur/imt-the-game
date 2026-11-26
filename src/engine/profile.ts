@@ -1,5 +1,5 @@
 import type { GameState } from './state';
-import { hitChance } from './stats';
+import { keyOutcome } from './stats';
 import { wordSpans } from './works/words';
 import { WORKS, type WorkId } from './works';
 
@@ -55,10 +55,12 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
   for (const span of wordSpans(text)) finished[span.finishAt] = (span.end - span.start) ** 2;
   const wordBonus = new Float64Array(L + 1);
   for (let i = 0; i < L; i++) {
-    const hit = hitChance(state, text[i]);
+    // Ghosted Misses cost Keystrokes but resolve nothing: a position ends in a
+    // Hit or a real Miss, after 1 / (hit + miss) Keystrokes on average.
+    const { hit, miss } = keyOutcome(state, text[i]);
     hits[i] = hit;
-    stepCost[i] = 1;
-    hazard[i + 1] = hazard[i] - Math.log(hit);
+    stepCost[i] = 1 / (hit + miss);
+    hazard[i + 1] = hazard[i] - Math.log(hit / (hit + miss));
     cost[i + 1] = cost[i] + stepCost[i];
     paid[i + 1] = paid[i] + 1;
     wordBonus[i + 1] = wordBonus[i] + finished[i];

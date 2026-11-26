@@ -3,13 +3,15 @@
   import { t, dec, pct } from './i18n.svelte';
   import ShopItem from './ShopItem.svelte';
   import { deskCount } from '../engine/state';
-  import { comboRate, hitChance, typingSpeed, wordBonusValue } from '../engine/stats';
+  import { comboRate, hitChance, survivalChance, typingSpeed, wordBonusValue } from '../engine/stats';
+  import { isUnlocked } from '../engine/unlocks';
 
   const s = $derived(game.s);
   const next = (id: string) => ({ ...s, levels: { ...s.levels, [id]: (s.levels[id] ?? 0) + 1 } });
 </script>
 
 <div class="shop">
+  <h3>{t('shop.section.core')}</h3>
   <ShopItem
     id="monkey"
     name={t('shop.monkey')}
@@ -37,4 +39,19 @@
     name={t('shop.wordBonus')}
     effect={t('shop.wordBonus.effect', { now: dec(wordBonusValue(s) * 25, 1), next: dec(wordBonusValue(next('wordBonus')) * 25, 1) })}
   />
+
+  {#if isUnlocked(s, 'assists')}
+    <h3>{t('shop.section.assists')}</h3>
+    {#each ['ghosting', 'autocorrect'] as id (id)}
+      <ShopItem
+        {id}
+        name={t(`shop.${id}`)}
+        effect={t('shop.survival.effect', { now: pct(survivalChance(s, 'e'), 2), next: pct(survivalChance(next(id), 'e'), 2) })}
+      />
+    {/each}
+  {/if}
 </div>
+
+<style>
+  h3 { margin: 0.9rem 0 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+</style>

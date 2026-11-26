@@ -64,4 +64,9 @@ export default {
   "system.breeds": "Raças",
   "system.zookeepers": "Tratadores",
   "system.achievements": "Conquistas",
+  "shop.section.core": "Básico",
+  "shop.section.assists": "Assistências",
+  "shop.ghosting": "Ghosting",
+  "shop.autocorrect": "Autocorretor",
+  "shop.survival.effect": "Combo sobrevive a uma tecla: {now} → {next}",
 } as Record<string, string>;

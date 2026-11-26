@@ -64,4 +64,9 @@ export default {
   "system.breeds": "Breeds",
   "system.zookeepers": "Zookeepers",
   "system.achievements": "Achievements",
+  "shop.section.core": "Core",
+  "shop.section.assists": "Assists",
+  "shop.ghosting": "Ghosting",
+  "shop.autocorrect": "Autocorrect",
+  "shop.survival.effect": "Combo survives a key: {now} → {next}",
 } as Record<string, string>;

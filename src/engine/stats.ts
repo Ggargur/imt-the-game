@@ -1,5 +1,5 @@
 import { BALANCE } from './data/balance';
-import { FULL_KEYSET } from './keyset';
+import { adjacentKeys, FULL_KEYSET } from './keyset';
 import { level, type GameState } from './state';
 
 /** Keys a Monkey can press right now. */
@@ -26,9 +26,42 @@ export function hitChanceFor(errorFactor: number, keysetSize: number): number {
   return 1 - errorFactor * (1 - 1 / keysetSize);
 }
 
+/** Chance a Miss is not registered by the keyboard. */
+export function ghostChance(state: GameState): number {
+  return Math.min(BALANCE.ghostingCap, BALANCE.ghostingPerLevel * level(state, 'ghosting'));
+}
+
+/** Chance a Miss on a key adjacent to the correct one is corrected into a Hit. */
+export function autocorrectChance(state: GameState): number {
+  return Math.min(BALANCE.autocorrectCap, BALANCE.autocorrectPerLevel * level(state, 'autocorrect'));
+}
+
+/** What one Keystroke does when `ch` is next: a Hit, an unregistered (ghosted) Miss, or a real Miss. */
+export interface KeyOutcome {
+  hit: number;
+  ghost: number;
+  miss: number;
+}
+
+export function keyOutcome(state: GameState, ch: string): KeyOutcome {
+  const keys = keyset(state);
+  const n = keys.length;
+  const e = errorFactor(state, ch);
+  const adjacent = adjacentKeys(ch, keys).length;
+  const hit = hitChanceFor(e, n) + e * (adjacent / n) * autocorrectChance(state);
+  const missed = 1 - hit;
+  const ghost = missed * ghostChance(state);
+  return { hit, ghost, miss: missed - ghost };
+}
+
 /** The effective per-key Hit chance when `ch` is the next character. */
 export function hitChance(state: GameState, ch: string): number {
-  return hitChanceFor(errorFactor(state, ch), keyset(state).length);
+  return keyOutcome(state, ch).hit;
+}
+
+/** Chance a Keystroke does not end the Combo (a Hit or a ghosted Miss). */
+export function survivalChance(state: GameState, ch: string): number {
+  return 1 - keyOutcome(state, ch).miss;
 }
 
 /** Combo Multiplier slope: a Hit at Combo c pays 1 + rate × c. */

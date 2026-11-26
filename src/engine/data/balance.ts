@@ -16,4 +16,10 @@ export const BALANCE = {
   /** Word Bonus per length² of the finished word. */
   wordBonusBase: 0.5,
   wordBonusPerLevel: 0.5,
+  /** Ghosting chance per level, and its cap. */
+  ghostingPerLevel: 0.05,
+  ghostingCap: 0.5,
+  /** Autocorrect chance per level, and its cap. */
+  autocorrectPerLevel: 0.06,
+  autocorrectCap: 0.6,
 };

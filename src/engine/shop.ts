@@ -33,6 +33,7 @@ export const SHOP = {
   comboMultiplier: item({ id: 'comboMultiplier', section: 'core', base: 60, rate: 1.6 }),
   wordBonus: item({ id: 'wordBonus', section: 'core', base: 80, rate: 1.55 }),
   ghosting: item({ id: 'ghosting', section: 'assists', system: 'assists', base: 150, rate: 1.7, maxLevel: 10 }),
+  autocorrect: item({ id: 'autocorrect', section: 'assists', system: 'assists', base: 200, rate: 1.7, maxLevel: 10 }),
 } satisfies Record<string, ShopItemDef>;
 
 export type ShopItemId = keyof typeof SHOP;
