@@ -9,7 +9,8 @@ import { recordFinishedWords } from './vocabulary';
 import { stepZookeepers } from './zookeepers';
 import { WORKS } from './works';
 import { payoutFor, runBananas, type Payout } from './payout';
-import { typingSpeed } from './stats';
+import { errorFactor, keyset, typingSpeed } from './stats';
+import { accidentChance, pendingAccidents, processAchievements } from './achievements';
 
 export { typingSpeed };
 
@@ -26,20 +27,32 @@ interface RunTotals {
  * Spends a Monkey's Keystroke budget by sampling whole runs: one exponential
  * draw against the hazard prefix sums gives where the next Miss lands.
  */
+/** What the tick wants to hear about while a Monkey types. */
+interface TypingHooks {
+  /** Positions [a, b) were typed in one unbroken run. */
+  onTyped: (a: number, b: number) => void;
+  /** A real Miss at `position`. */
+  onMiss: (position: number) => void;
+  /** The Combo went from `before` to `after`. */
+  onCombo: (before: number, after: number) => void;
+}
+
 function typeMonkey(
   monkey: MonkeyState,
   budget: number,
   profile: TypingProfile,
   payout: Payout,
   rng: Rng,
-  onTyped: (a: number, b: number) => void,
+  hooks: TypingHooks,
 ): RunTotals {
   const { hazard, cost, stepCost, paid, length: L } = profile;
   const totals: RunTotals = { bananas: 0, furthest: monkey.position, completed: false };
   const credit = (a: number, b: number) => {
-    onTyped(a, b);
+    hooks.onTyped(a, b);
     totals.bananas += runBananas(profile, a, b, monkey.combo, payout);
+    const before = monkey.combo;
     monkey.combo += paid[b] - paid[a];
+    hooks.onCombo(before, monkey.combo);
     totals.furthest = Math.max(totals.furthest, b);
     if (b === L) totals.completed = true;
   };
@@ -69,11 +82,30 @@ function typeMonkey(
     }
     credit(a, missAt);
     remaining -= reachCost + missCost;
-    if (missAt < L) monkey.combo = 0;
+    if (missAt < L) {
+      hooks.onMiss(missAt);
+      monkey.combo = 0;
+    }
     monkey.position = missAt < L ? profile.fallback[missAt] : 0;
   }
   monkey.carry = remaining;
   return totals;
+}
+
+/** Combo values that fire a `combo` event when a Monkey reaches them. */
+const COMBO_EVENTS = [100, 300];
+
+/** One cheap draw per pending "by accident" Achievement against the tick's random presses. */
+function checkAccidents(state: GameState, randomPresses: number, events: GameEvent[]): void {
+  const pending = pendingAccidents(state);
+  if (!pending.length || randomPresses <= 0) return;
+  const aux = new Rng(state.auxRng);
+  const n = keyset(state).length;
+  for (const def of pending) {
+    if (aux.next() < accidentChance(randomPresses, n, def.accident!, def.boost ?? 1)) {
+      events.push({ type: 'accident', word: def.accident! });
+    }
+  }
 }
 
 /** Grants every Milestone of the current Work that the Record has now passed. */
@@ -99,16 +131,31 @@ const INCOME_SMOOTHING = 10;
 /** Advances the game by `dt` seconds and reports what happened. */
 export function tick(state: GameState, dt: number, options: TickOptions = {}): GameEvent[] {
   const events: GameEvent[] = [];
+  // Player actions since the last tick, kept only for Achievement checks.
+  const actions = state.outbox;
+  state.outbox = [];
   let earned = 0;
+  let randomPresses = 0;
   const rng = new Rng(state.rng);
   const progress = state.works[state.workId]!;
   const payout = payoutFor(state);
   const text = WORKS[state.workId].text;
-  const onTyped = (a: number, b: number) => recordFinishedWords(state, text, a, b, events);
+  const hooks: TypingHooks = {
+    onTyped: (a, b) => recordFinishedWords(state, text, a, b, events),
+    onMiss: (position) => {
+      if (position === text.length - 1) events.push({ type: 'missLast', workId: state.workId });
+    },
+    onCombo: (before, after) => {
+      for (const threshold of COMBO_EVENTS) {
+        if (before < threshold && after >= threshold) events.push({ type: 'combo', combo: threshold });
+      }
+    },
+  };
   for (const monkey of state.monkeys) {
     const profile = getProfile(state, state.workId, monkey.breed);
     const budget = typingSpeed(state, monkey.breed) * dt + monkey.carry;
-    const totals = typeMonkey(monkey, budget, profile, payout, rng, onTyped);
+    const totals = typeMonkey(monkey, budget, profile, payout, rng, hooks);
+    randomPresses += (budget - monkey.carry) * errorFactor(state, 'a', monkey.breed);
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
     earned += totals.bananas;
     progress.record = Math.max(progress.record, totals.furthest);
@@ -127,5 +174,7 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   decayTeaching(state, dt);
   stepZookeepers(state, dt);
   stepRandomEvents(state, rng, options.offline ?? false, events);
+  checkAccidents(state, randomPresses, events);
+  events.push(...processAchievements(state, [...actions, ...events]));
   return events;
 }

@@ -79,6 +79,7 @@ export function publish(state: GameState, nextWorkId: WorkId): GameEvent[] {
   state.workId = nextWorkId;
 
   const events: GameEvent[] = [{ type: 'publish', workId: published, folios: gain }];
+  state.outbox.push(...events);
   refreshUnlocks(state, events);
   return events;
 }

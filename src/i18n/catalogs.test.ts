@@ -20,3 +20,13 @@ describe('translation catalogs', () => {
     delete CATALOGS.en.messages['test.only'];
   });
 });
+
+describe('game data is translated', () => {
+  it('every Achievement has a name, condition and flavour text', async () => {
+    const { ACHIEVEMENT_IDS } = await import('../engine/achievements');
+    const missing = ACHIEVEMENT_IDS.flatMap((id) =>
+      ['name', 'cond', 'flavour'].map((f) => `ach.${id}.${f}`).filter((k) => !(k in CATALOGS.en.messages)),
+    );
+    expect(missing).toEqual([]);
+  });
+});

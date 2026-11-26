@@ -109,6 +109,7 @@ export function buy(state: GameState, id: string): boolean {
   if (!canBuy(state, id).ok) return false;
   state.currencies.bananas = state.currencies.bananas.sub(cost(state, id));
   state.levels[id] = level(state, id) + 1;
+  state.outbox.push({ type: 'purchase', item: id });
   return true;
 }
 
@@ -131,6 +132,7 @@ export function buyMonkey(state: GameState, breed: BreedId): boolean {
   const price = monkeyCost(state, breed);
   state.currencies.bananas = state.currencies.bananas.sub(price);
   state.monkeys.push(newMonkey(state.nextMonkeyId++, breed, price));
+  state.outbox.push({ type: 'purchase', item: 'monkey' });
   return true;
 }
 
@@ -143,5 +145,6 @@ export function releaseMonkey(state: GameState, monkeyId: number): boolean {
   if (index < 0 || state.monkeys.length <= 1) return false;
   const [monkey] = state.monkeys.splice(index, 1);
   state.currencies.bananas = state.currencies.bananas.add(monkey.paid.mul(RELEASE_REFUND));
+  state.outbox.push({ type: 'release' });
   return true;
 }

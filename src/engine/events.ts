@@ -9,6 +9,14 @@ export type GameEvent =
   | { type: 'eventSpawn'; defId: string }
   | { type: 'publish'; workId: WorkId; folios: number }
   | { type: 'knownWord'; word: string }
+  | { type: 'purchase'; item: string }
+  | { type: 'release' }
+  | { type: 'folioNode'; id: string }
+  | { type: 'missLast'; workId: WorkId }
+  | { type: 'combo'; combo: number }
+  | { type: 'playerCombo'; combo: number }
+  | { type: 'accident'; word: string }
+  | { type: 'achievement'; id: string }
   | {
       type: 'eventOutcome';
       defId: string;

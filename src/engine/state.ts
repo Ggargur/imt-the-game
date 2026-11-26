@@ -5,6 +5,7 @@ import { newPlayerState, type PlayerState } from './player';
 import { effectAmount } from './folio';
 import { DEFAULT_BREED, type BreedId } from './breeds';
 import { newZookeepersState, type ZookeepersState } from './zookeepers';
+import type { GameEvent } from './events';
 import type { SystemId } from './unlocks';
 import type { WorkId } from './works';
 
@@ -60,6 +61,14 @@ export interface GameState {
   randomEvents: RandomEventsState;
   player: PlayerState;
   zookeepers: ZookeepersState;
+  /** Earned Achievements; never reset. */
+  achievements: Record<string, true>;
+  /** Running counts some Achievements need, e.g. Golden Bananas clicked. */
+  counters: Record<string, number>;
+  /** Events from player actions, drained by the next tick for Achievements. */
+  outbox: GameEvent[];
+  /** Separate random stream for cosmetic and rare checks, so they never shift typing. */
+  auxRng: RngState;
   /** Smoothed Bananas per second from typing, used to scale rewards. */
   incomePerSecond: number;
 }
@@ -88,6 +97,10 @@ export function newGame(seed: number = Date.now()): GameState {
     randomEvents: newRandomEventsState(),
     player: newPlayerState(),
     zookeepers: newZookeepersState(),
+    achievements: {},
+    counters: {},
+    outbox: [],
+    auxRng: seedRng(seed ^ 0x5bd1e995),
     incomePerSecond: 0,
   };
 }

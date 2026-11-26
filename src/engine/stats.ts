@@ -4,6 +4,7 @@ import { level, type GameState } from './state';
 import { buffMultiplier } from './randomEvents';
 import { effectAmount, effectFactor, teachingLevel, TEACHING } from './folio';
 import { BREEDS, DEFAULT_BREED, type BreedId } from './breeds';
+import { achievementMultiplier } from './achievements';
 
 /** Whether `ch` is Auto-typed: passed for free, never pressed. */
 export function isAutoTyped(state: GameState, ch: string): boolean {
@@ -100,7 +101,7 @@ export function wordBonusValue(state: GameState): number {
 
 /** Global multiplier applied to every Banana earned. */
 export function bananaMultiplier(state: GameState): number {
-  return buffMultiplier(state) * effectFactor(state, 'bananaMultiplier');
+  return buffMultiplier(state) * effectFactor(state, 'bananaMultiplier') * achievementMultiplier(state);
 }
 
 /** Everything per-position typing data depends on; typing profiles are cached by it. */

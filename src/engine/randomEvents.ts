@@ -85,6 +85,13 @@ export function clickEvent(state: GameState): GameEvent[] {
   if (!active) return [];
   const def = EVENT_DEFS[active.defId];
   state.randomEvents.active = null;
+  state.counters[`${def.id}Clicks`] = (state.counters[`${def.id}Clicks`] ?? 0) + 1;
+  const events = clickOutcome(state, def);
+  state.outbox.push(...events);
+  return events;
+}
+
+function clickOutcome(state: GameState, def: RandomEventDef): GameEvent[] {
   const rng = new Rng(state.rng);
   const outcome = def.outcomes[rng.weighted(def.outcomes.map((o) => o.weight))];
   if (outcome.kind === 'lump') {

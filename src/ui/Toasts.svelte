@@ -16,6 +16,8 @@
       case 'eventOutcome':
         if (event.bananas !== undefined) return t(`toast.event.${event.defId}.${event.outcome}`, { bananas: fmt(event.bananas) });
         return t(`toast.event.${event.defId}.${event.outcome}`, { multiplier: event.multiplier ?? 1, seconds: event.duration ?? 0 });
+      case 'achievement':
+        return t('toast.achievement', { name: t(`ach.${event.id}.name`) });
       default:
         return describeExtra(event);
     }

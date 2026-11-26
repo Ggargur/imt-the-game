@@ -56,7 +56,11 @@ export function typeKey(state: GameState, key: string): { result: TypeResult } {
   const end = skipAuto(state, text, pos + 1);
   const bananas = runBananas(profile, pos, end, player.combo, payoutFor(state));
   state.currencies.bananas = state.currencies.bananas.add(bananas);
+  const comboBefore = player.combo;
   player.combo += profile.paid[end] - profile.paid[pos];
+  if (Math.floor(player.combo / 10) > Math.floor(comboBefore / 10)) {
+    state.outbox.push({ type: 'playerCombo', combo: player.combo });
+  }
   player.hits++;
   player.teaching++;
   player.position = end >= text.length ? skipAuto(state, text, 0) : end;

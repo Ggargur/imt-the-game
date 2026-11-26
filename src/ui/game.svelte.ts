@@ -5,6 +5,9 @@ import { tick } from '../engine/tick';
 import { applyDemo } from './demo';
 
 const SAVE_KEY = 'imt-save';
+
+/** Event types worth a notification; the rest are internal or have their own UI. */
+const TOASTED = new Set<GameEvent['type']>(['milestone', 'unlock', 'eventOutcome', 'publish', 'knownWord', 'achievement']);
 const AUTOSAVE_SECONDS = 10;
 
 function readStoredSave(): string | null {
@@ -100,7 +103,7 @@ class GameStore {
     if (!events.length) return;
     for (const event of events) {
       // Completion has its own dialog; spawns are visible on screen.
-      if (event.type === 'completion' || event.type === 'eventSpawn') continue;
+      if (!TOASTED.has(event.type)) continue;
       this.toasts = [...this.toasts.slice(-4), { id: this.toastId++, event }];
       const id = this.toastId - 1;
       setTimeout(() => this.dismiss(id), 6000);

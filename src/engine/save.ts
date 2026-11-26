@@ -105,6 +105,7 @@ export function decodeSave(raw: string): DecodedSave {
   const revived = JSON.parse(JSON.stringify(data, replacer), reviver);
   const state = withDefaults(newGame(0), revived);
   validate(state);
+  state.outbox = [];
   state.monkeys = state.monkeys.map((m) => ({ ...newMonkey(m.id), ...m }));
   for (const [id, progress] of Object.entries(state.works)) {
     state.works[id as keyof typeof state.works] = withDefaults(newWorkProgress(), progress);

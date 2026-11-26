@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { clickEvent, EVENT_DEFS } from './randomEvents';
 import { newGame, type GameState } from './state';
 import { bananaMultiplier } from './stats';
+import { achievementMultiplier } from './achievements';
 import { tick } from './tick';
 
 const golden = EVENT_DEFS.golden;
@@ -56,9 +57,11 @@ describe('Golden Banana', () => {
         expect(s.currencies.bananas.sub(before).toNumber()).toBeCloseTo(event.bananas!, 6);
         expect(event.bananas).toBeGreaterThanOrEqual(100 * 60);
       } else {
-        expect(bananaMultiplier(s)).toBe(event.multiplier);
+        // Factor out Achievements (clicking one earns "Midas Touch").
+        const buffOnly = () => bananaMultiplier(s) / achievementMultiplier(s);
+        expect(buffOnly()).toBeCloseTo(event.multiplier!, 12);
         runFor(s, event.duration! + 0.2);
-        expect(bananaMultiplier(s)).toBe(1);
+        expect(buffOnly()).toBeCloseTo(1, 12);
       }
     }
     expect(outcomes).toEqual(new Set(['lump', 'frenzy']));

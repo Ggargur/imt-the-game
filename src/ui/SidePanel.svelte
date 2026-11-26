@@ -7,6 +7,7 @@
   import FolioTree from './FolioTree.svelte';
   import Vocabulary from './Vocabulary.svelte';
   import Zookeepers from './Zookeepers.svelte';
+  import Achievements from './Achievements.svelte';
   import { isNew, isUnlocked, markSeen } from '../engine/unlocks';
   import { TABS, ui, type TabDef } from './tabs.svelte';
 
@@ -47,6 +48,8 @@
       <FolioTree />
     {:else if ui.tab === 'zookeepers'}
       <Zookeepers />
+    {:else if ui.tab === 'achievements'}
+      <Achievements />
     {:else if ui.tab === 'settings'}
       <Settings />
     {:else}

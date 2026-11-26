@@ -98,6 +98,7 @@ export function buyNode(state: GameState, id: string): boolean {
   if (!canBuyNode(state, id).ok) return false;
   state.currencies.folios = state.currencies.folios.sub(FOLIO_NODES[id].cost);
   state.folio[id] = true;
+  state.outbox.push({ type: 'folioNode', id });
   return true;
 }
 
