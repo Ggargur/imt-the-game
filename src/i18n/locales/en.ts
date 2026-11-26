@@ -160,4 +160,11 @@ export default {
   "folio.effect.offlineCap": "Offline progress up to {amount} hours",
   "folio.effect.zookeeper": "Unlocks a Zookeeper",
   "teaching.active": "Teaching: your typing makes Monkeys miss {percent} less",
+  "tab.vocabulary": "Vocabulary",
+  "vocab.intro": "Words Monkeys finish often become Known Words, typed with {percent} fewer errors. The Vocabulary is shared by every Work.",
+  "vocab.known": "Known Words ({count})",
+  "vocab.none": "No Known Words yet.",
+  "vocab.next": "Almost known",
+  "vocab.nothingYet": "Monkeys have not finished any words yet.",
+  "toast.knownWord": "New Known Word: “{word}”",
 } as Record<string, string>;

@@ -5,6 +5,7 @@ import type { GameState, MonkeyState } from './state';
 import { refreshUnlocks } from './unlocks';
 import { stepRandomEvents } from './randomEvents';
 import { decayTeaching } from './folio';
+import { recordFinishedWords } from './vocabulary';
 import { WORKS } from './works';
 import { payoutFor, runBananas, type Payout } from './payout';
 import { typingSpeed } from './stats';
@@ -21,10 +22,18 @@ interface RunTotals {
  * Spends a Monkey's Keystroke budget by sampling whole runs: one exponential
  * draw against the hazard prefix sums gives where the next Miss lands.
  */
-function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile, payout: Payout, rng: Rng): RunTotals {
+function typeMonkey(
+  monkey: MonkeyState,
+  budget: number,
+  profile: TypingProfile,
+  payout: Payout,
+  rng: Rng,
+  onTyped: (a: number, b: number) => void,
+): RunTotals {
   const { hazard, cost, stepCost, paid, length: L } = profile;
   const totals: RunTotals = { bananas: 0, furthest: monkey.position, completed: false };
   const credit = (a: number, b: number) => {
+    onTyped(a, b);
     totals.bananas += runBananas(profile, a, b, monkey.combo, payout);
     monkey.combo += paid[b] - paid[a];
     totals.furthest = Math.max(totals.furthest, b);
@@ -83,8 +92,10 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   const progress = state.works[state.workId]!;
   const speed = typingSpeed(state);
   const payout = payoutFor(state);
+  const text = WORKS[state.workId].text;
+  const onTyped = (a: number, b: number) => recordFinishedWords(state, text, a, b, events);
   for (const monkey of state.monkeys) {
-    const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, payout, rng);
+    const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, payout, rng, onTyped);
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
     earned += totals.bananas;
     progress.record = Math.max(progress.record, totals.furthest);

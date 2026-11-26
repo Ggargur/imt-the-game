@@ -12,6 +12,7 @@ export interface TabDef {
 export const TABS: TabDef[] = [
   { id: 'shop', label: 'tab.shop', icon: '🛒' },
   { id: 'mastery', label: 'tab.mastery', icon: '🔤', system: 'letterMastery' },
+  { id: 'vocabulary', label: 'tab.vocabulary', icon: '📖', system: 'vocabulary' },
   { id: 'folio', label: 'tab.folio', icon: '📜', system: 'folio' },
   { id: 'settings', label: 'tab.settings', icon: '⚙' },
 ];

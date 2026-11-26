@@ -59,11 +59,15 @@ export interface KeyOutcome {
   miss: number;
 }
 
-export function keyOutcome(state: GameState, ch: string): KeyOutcome {
+/**
+ * Outcome probabilities of one Keystroke when `ch` is next. `extraErrorFactor`
+ * applies position-specific help, such as typing a Known Word.
+ */
+export function keyOutcome(state: GameState, ch: string, extraErrorFactor = 1): KeyOutcome {
   if (isAutoTyped(state, ch)) return { hit: 1, ghost: 0, miss: 0 };
   const keys = keyset(state);
   const n = keys.length;
-  const e = errorFactor(state, ch);
+  const e = Math.max(BALANCE.minErrorFactor, errorFactor(state, ch) * extraErrorFactor);
   const adjacent = adjacentKeys(ch, keys).length;
   const hit = hitChanceFor(e, n) + e * (adjacent / n) * autocorrectChance(state);
   const missed = 1 - hit;
@@ -99,5 +103,6 @@ export function bananaMultiplier(state: GameState): number {
 
 /** Everything per-position typing data depends on; typing profiles are cached by it. */
 export function statsSignature(state: GameState): string {
-  return `${JSON.stringify(state.levels)}|${Object.keys(state.folio).join(',')}|t${teachingLevel(state)}`;
+  const vocabulary = `v${state.vocabularyEpoch}.${state.knownWords.length}`;
+  return `${JSON.stringify(state.levels)}|${Object.keys(state.folio).join(',')}|t${teachingLevel(state)}|${vocabulary}`;
 }

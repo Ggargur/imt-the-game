@@ -1,6 +1,7 @@
 import { level, type GameState } from './state';
 import { isAutoTyped, keyOutcome, statsSignature } from './stats';
 import { wordSpans } from './works/words';
+import { VOCABULARY } from './vocabulary';
 import { WORKS, type WorkId } from './works';
 
 /**
@@ -83,13 +84,19 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
   const paid = new Int32Array(L + 1);
   const hits = new Float64Array(L);
   const finished = new Float64Array(L);
-  for (const span of wordSpans(text)) finished[span.finishAt] = (span.end - span.start) ** 2;
+  // Known Words are typed with extra Intelligence on their own characters.
+  const wordHelp = new Float64Array(L).fill(1);
+  const known = new Set(state.knownWords);
+  for (const span of wordSpans(text)) {
+    finished[span.finishAt] = (span.end - span.start) ** 2;
+    if (known.has(span.word)) wordHelp.fill(VOCABULARY.knownWordErrorFactor, span.start, span.end);
+  }
   const wordBonus = new Float64Array(L + 1);
   for (let i = 0; i < L; i++) {
     // Ghosted Misses cost Keystrokes but resolve nothing: a position ends in a
     // Hit or a real Miss, after 1 / (hit + miss) Keystrokes on average.
     const auto = isAutoTyped(state, text[i]);
-    const { hit, miss } = keyOutcome(state, text[i]);
+    const { hit, miss } = keyOutcome(state, text[i], wordHelp[i]);
     hits[i] = hit;
     stepCost[i] = auto ? 0 : 1 / (hit + miss);
     hazard[i + 1] = hazard[i] - (auto ? 0 : Math.log(hit / (hit + miss)));

@@ -160,4 +160,11 @@ export default {
   "folio.effect.offlineCap": "Progresso offline de até {amount} horas",
   "folio.effect.zookeeper": "Desbloqueia um Tratador",
   "teaching.active": "Ensino: sua digitação faz os Macacos errarem {percent} menos",
+  "tab.vocabulary": "Vocabulário",
+  "vocab.intro": "Palavras que os Macacos terminam muitas vezes viram Palavras Conhecidas, digitadas com {percent} menos erros. O Vocabulário vale para todas as Obras.",
+  "vocab.known": "Palavras Conhecidas ({count})",
+  "vocab.none": "Nenhuma Palavra Conhecida ainda.",
+  "vocab.next": "Quase conhecidas",
+  "vocab.nothingYet": "Os Macacos ainda não terminaram nenhuma palavra.",
+  "toast.knownWord": "Nova Palavra Conhecida: “{word}”",
 } as Record<string, string>;

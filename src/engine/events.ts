@@ -8,6 +8,7 @@ export type GameEvent =
   | { type: 'completion'; workId: WorkId; monkeyId: number }
   | { type: 'eventSpawn'; defId: string }
   | { type: 'publish'; workId: WorkId; folios: number }
+  | { type: 'knownWord'; word: string }
   | {
       type: 'eventOutcome';
       defId: string;

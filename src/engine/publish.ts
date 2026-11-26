@@ -4,6 +4,7 @@ import { newPlayerState } from './player';
 import { newMonkey, newWorkProgress, type GameState } from './state';
 import { refreshUnlocks } from './unlocks';
 import { hasEffect } from './folio';
+import { resetVocabulary } from './vocabulary';
 import { WORK_ORDER, WORKS, type WorkId } from './works';
 
 /** Tunable Folio formula. */
@@ -67,7 +68,7 @@ export function publish(state: GameState, nextWorkId: WorkId): GameEvent[] {
   state.levels = Object.fromEntries(
     Object.entries(state.levels).filter(([key]) => keptLevel(state, key)),
   );
-  if (!hasEffect(state, 'keepVocabulary')) state.vocabulary = {};
+  if (!hasEffect(state, 'keepVocabulary')) resetVocabulary(state);
   for (const progress of Object.values(state.works)) if (progress) progress.record = 0;
   state.player = newPlayerState();
   state.randomEvents.buffs = [];

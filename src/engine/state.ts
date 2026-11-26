@@ -38,6 +38,10 @@ export interface GameState {
   runCompleted: boolean;
   /** Times each word has been finished by a Monkey; Known Words cross a threshold. */
   vocabulary: Record<string, number>;
+  /** Known Words in the order they were learned. */
+  knownWords: string[];
+  /** Bumped whenever the Vocabulary resets, so cached typing data is rebuilt. */
+  vocabularyEpoch: number;
   currencies: Record<string, Decimal>;
   workId: WorkId;
   works: Partial<Record<WorkId, WorkProgress>>;
@@ -65,6 +69,8 @@ export function newGame(seed: number = Date.now()): GameState {
     runTime: 0,
     runCompleted: false,
     vocabulary: {},
+    knownWords: [],
+    vocabularyEpoch: 0,
     currencies: { bananas: D(0), folios: D(0) },
     workId: 'sonnet18',
     works: { sonnet18: newWorkProgress() },
