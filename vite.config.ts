@@ -7,5 +7,7 @@ export default defineConfig({
   plugins: [worksPlugin(), svelte()],
   test: {
     include: ['src/**/*.test.ts'],
+    // Statistical tests sample hundreds of seeds; CI runners are ~3x slower than a dev machine.
+    testTimeout: 30_000,
   },
 });
