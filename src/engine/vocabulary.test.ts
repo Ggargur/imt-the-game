@@ -5,6 +5,7 @@ import { newGame, type GameState } from './state';
 import { tick } from './tick';
 import { isKnown, knownThreshold, VOCABULARY } from './vocabulary';
 import { WORKS } from './works';
+import { BALANCE } from './data/balance';
 
 const s18 = WORKS.sonnet18.text;
 
@@ -19,7 +20,7 @@ function learning(): GameState {
 function typeWork(s: GameState, times: number) {
   const events = [];
   const L = WORKS[s.workId].text.length;
-  for (let i = 0; i < times; i++) events.push(...tick(s, L / 2));
+  for (let i = 0; i < times; i++) events.push(...tick(s, L / BALANCE.baseTypingSpeed));
   return events;
 }
 

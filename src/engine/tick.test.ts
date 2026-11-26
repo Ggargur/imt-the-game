@@ -49,7 +49,8 @@ describe('tick: statistical sampling', () => {
       for (let t = 0; t < seconds * 10; t++) tick(s, 0.1);
       sampled.record.push(s.works.sonnet18!.record);
 
-      const p = 1 - 0.9 ** intelligence + 0.9 ** intelligence / 35;
+      const f = BALANCE.intelligenceErrorFactor ** intelligence;
+      const p = 1 - f + f / 35;
       const ref = referenceRun({
         hitChance: () => p,
         length: 10_000,

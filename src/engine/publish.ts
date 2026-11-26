@@ -10,7 +10,7 @@ import { WORK_ORDER, WORKS, type WorkId } from './works';
 /** Tunable Folio formula. */
 export const FOLIO_BALANCE = {
   /** Folios per 100 characters of the Work at the target pace. */
-  perHundredChars: 4,
+  perHundredChars: 1.5,
   /** Expected seconds to complete each Work; faster runs earn more. */
   targetSeconds: { sonnet18: 3600, sonnet116: 5400 } as Record<WorkId, number>,
   /** Speed factor = (target / runTime)^exponent, clamped. */

@@ -13,8 +13,9 @@ describe('Letter Mastery', () => {
     const s = newGame(1);
     s.levels.intelligence = 2;
     s.levels['letter:e'] = 3;
-    expect(errorFactor(s, 'e')).toBeCloseTo(0.9 ** 2 * BALANCE.letterMasteryErrorFactor ** 3, 12);
-    expect(errorFactor(s, 'z')).toBeCloseTo(0.9 ** 2, 12);
+    const f = BALANCE.intelligenceErrorFactor;
+    expect(errorFactor(s, 'e')).toBeCloseTo(f ** 2 * BALANCE.letterMasteryErrorFactor ** 3, 12);
+    expect(errorFactor(s, 'z')).toBeCloseTo(f ** 2, 12);
   });
 
   it('every letter has its own upgrade on the same cost curve', () => {

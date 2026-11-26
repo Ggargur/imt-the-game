@@ -6,6 +6,7 @@ import { tick } from './tick';
 import { isUnlocked, markSeen } from './unlocks';
 import { WORKS } from './works';
 import { D } from './decimal';
+import { BALANCE } from './data/balance';
 
 const L = WORKS.sonnet18.text.length;
 
@@ -14,7 +15,7 @@ function typeTo(s: ReturnType<typeof newGame>, position: number) {
   s.levels.intelligence = 300;
   const m = s.monkeys[0];
   const before = m.position;
-  return tick(s, (position - before) / 2 + 1e-9);
+  return tick(s, (position - before) / BALANCE.baseTypingSpeed + 1e-9);
 }
 
 describe('Milestones', () => {

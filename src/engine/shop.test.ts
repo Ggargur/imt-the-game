@@ -4,6 +4,7 @@ import { buy, canBuy, cost, SHOP } from './shop';
 import { deskCount, newGame } from './state';
 import { hitChance } from './stats';
 import { tick, typingSpeed } from './tick';
+import { BALANCE } from './data/balance';
 
 function rich(seed = 1) {
   const s = newGame(seed);
@@ -67,9 +68,10 @@ describe('Intelligence', () => {
   it('each level cuts the error rate multiplicatively', () => {
     const s = newGame(1);
     s.levels.intelligence = 1;
-    expect(1 - hitChance(s, 'a')).toBeCloseTo((34 / 35) * 0.9);
+    const f = BALANCE.intelligenceErrorFactor;
+    expect(1 - hitChance(s, 'a')).toBeCloseTo((34 / 35) * f);
     s.levels.intelligence = 2;
-    expect(1 - hitChance(s, 'a')).toBeCloseTo((34 / 35) * 0.81);
+    expect(1 - hitChance(s, 'a')).toBeCloseTo((34 / 35) * f ** 2);
   });
 
   it('approaches but never reaches a certain Hit', () => {

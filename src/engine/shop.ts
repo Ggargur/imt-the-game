@@ -32,17 +32,17 @@ const item = (def: Omit<ShopItemDef, 'family'> & { family?: string }): ShopItemD
 });
 
 export const SHOP = {
-  monkey: item({ id: 'monkey', section: 'core', base: 15, rate: 1.35 }),
-  desk: item({ id: 'desk', section: 'core', base: 40, rate: 1.9, maxLevel: MAX_DESKS - 1 }),
-  typingSpeed: item({ id: 'typingSpeed', section: 'core', base: 10, rate: 1.3 }),
-  intelligence: item({ id: 'intelligence', section: 'core', base: 12, rate: 1.28 }),
-  comboMultiplier: item({ id: 'comboMultiplier', section: 'core', base: 60, rate: 1.6 }),
-  wordBonus: item({ id: 'wordBonus', section: 'core', base: 80, rate: 1.55 }),
-  ghosting: item({ id: 'ghosting', section: 'assists', system: 'assists', base: 150, rate: 1.7, maxLevel: 10 }),
-  muscleMemory: item({ id: 'muscleMemory', section: 'assists', system: 'assists', base: 250, rate: 6, maxLevel: 4 }),
-  autoPunctuation: item({ id: 'autoPunctuation', section: 'assists', system: 'assists', base: 2_000, rate: 1, maxLevel: 1 }),
-  autoSpace: item({ id: 'autoSpace', section: 'assists', system: 'assists', base: 25_000, rate: 1, maxLevel: 1, requires: 'autoPunctuation' }),
-  autocorrect: item({ id: 'autocorrect', section: 'assists', system: 'assists', base: 200, rate: 1.7, maxLevel: 10 }),
+  monkey: item({ id: 'monkey', section: 'core', base: 12, rate: 1.4 }),
+  desk: item({ id: 'desk', section: 'core', base: 30, rate: 2.4, maxLevel: MAX_DESKS - 1 }),
+  typingSpeed: item({ id: 'typingSpeed', section: 'core', base: 5, rate: 1.6 }),
+  intelligence: item({ id: 'intelligence', section: 'core', base: 4, rate: 1.6 }),
+  comboMultiplier: item({ id: 'comboMultiplier', section: 'core', base: 100, rate: 2 }),
+  wordBonus: item({ id: 'wordBonus', section: 'core', base: 120, rate: 2 }),
+  ghosting: item({ id: 'ghosting', section: 'assists', system: 'assists', base: 20_000, rate: 2.2, maxLevel: 10 }),
+  muscleMemory: item({ id: 'muscleMemory', section: 'assists', system: 'assists', base: 50_000, rate: 12, maxLevel: 4 }),
+  autoPunctuation: item({ id: 'autoPunctuation', section: 'assists', system: 'assists', base: 300_000, rate: 1, maxLevel: 1 }),
+  autoSpace: item({ id: 'autoSpace', section: 'assists', system: 'assists', base: 3_000_000, rate: 1, maxLevel: 1, requires: 'autoPunctuation' }),
+  autocorrect: item({ id: 'autocorrect', section: 'assists', system: 'assists', base: 30_000, rate: 2.2, maxLevel: 10 }),
 } satisfies Record<string, ShopItemDef>;
 
 /** One Letter Mastery upgrade per letter, all on the same cost curve. */
@@ -51,8 +51,8 @@ export const LETTER_ITEMS: ShopItemDef[] = [...LETTERS].map((ch) => ({
   section: 'mastery',
   system: 'letterMastery',
   family: 'letters',
-  base: 500,
-  rate: 1.45,
+  base: 250_000,
+  rate: 2.2,
 }));
 
 /** Families that have a Wholesale upgrade. */
@@ -66,8 +66,8 @@ export const WHOLESALE_ITEMS: ShopItemDef[] = WHOLESALE_FAMILIES.map((family, i)
   section: 'wholesale',
   system: 'wholesale',
   family: 'wholesale',
-  base: 50_000 * 2 ** i,
-  rate: 3,
+  base: 5_000_000 * 2 ** i,
+  rate: 4,
   maxLevel: WHOLESALE_MAX,
 }));
 

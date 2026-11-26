@@ -8,12 +8,13 @@ import { newGame, type GameState } from './state';
 import { bananaMultiplier } from './stats';
 import { tick } from './tick';
 import { WORKS } from './works';
+import { BALANCE } from './data/balance';
 
 const L18 = WORKS.sonnet18.text.length;
 
 function typeTo(s: GameState, position: number) {
   s.levels.intelligence = 300;
-  return tick(s, (position - s.monkeys[0].position) / 2 + 1e-9);
+  return tick(s, (position - s.monkeys[0].position) / BALANCE.baseTypingSpeed + 1e-9);
 }
 
 describe('Achievements', () => {

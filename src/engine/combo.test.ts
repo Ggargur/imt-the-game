@@ -57,7 +57,7 @@ describe('Combo Multiplier and Word Bonus', () => {
       for (let i = 0; i < seconds * 10; i++) tick(s, 0.1);
       sampled.push(s.currencies.bananas.toNumber());
 
-      const p = 1 - 0.9 ** intelligence * (34 / 35);
+      const p = 1 - BALANCE.intelligenceErrorFactor ** intelligence * (34 / 35);
       const text = WORKS.sonnet18.text;
       reference.push(
         referenceRun({

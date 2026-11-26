@@ -85,12 +85,14 @@ export function buildProfile(state: GameState, workId: WorkId, breed: BreedId = 
   const paid = new Int32Array(L + 1);
   const hits = new Float64Array(L);
   const finished = new Float64Array(L);
-  // Known Words are typed with extra Intelligence on their own characters.
-  const wordHelp = new Float64Array(L).fill(1);
+  // Per-position error multipliers: the Work's difficulty, eased on Known Words.
+  const wordHelp = new Float64Array(L).fill(WORKS[workId].difficulty);
   const known = new Set(state.knownWords);
   for (const span of wordSpans(text)) {
     finished[span.finishAt] = (span.end - span.start) ** 2;
-    if (known.has(span.word)) wordHelp.fill(VOCABULARY.knownWordErrorFactor, span.start, span.end);
+    if (known.has(span.word)) {
+      wordHelp.fill(WORKS[workId].difficulty * VOCABULARY.knownWordErrorFactor, span.start, span.end);
+    }
   }
   const wordBonus = new Float64Array(L + 1);
   for (let i = 0; i < L; i++) {

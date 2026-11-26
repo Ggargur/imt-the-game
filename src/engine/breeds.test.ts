@@ -9,7 +9,7 @@ import { tick } from './tick';
 function zoo(): GameState {
   const s = newGame(1);
   s.unlocks.breeds = 'seen';
-  s.currencies.bananas = D(1e12);
+  s.currencies.bananas = D(1e6);
   s.levels.desk = 10;
   return s;
 }
