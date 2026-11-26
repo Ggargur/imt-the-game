@@ -88,14 +88,14 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   const events: GameEvent[] = [];
   let earned = 0;
   const rng = new Rng(state.rng);
-  const profile = getProfile(state, state.workId);
   const progress = state.works[state.workId]!;
-  const speed = typingSpeed(state);
   const payout = payoutFor(state);
   const text = WORKS[state.workId].text;
   const onTyped = (a: number, b: number) => recordFinishedWords(state, text, a, b, events);
   for (const monkey of state.monkeys) {
-    const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, payout, rng, onTyped);
+    const profile = getProfile(state, state.workId, monkey.breed);
+    const budget = typingSpeed(state, monkey.breed) * dt + monkey.carry;
+    const totals = typeMonkey(monkey, budget, profile, payout, rng, onTyped);
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
     earned += totals.bananas;
     progress.record = Math.max(progress.record, totals.furthest);

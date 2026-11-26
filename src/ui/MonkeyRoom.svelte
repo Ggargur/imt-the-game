@@ -4,6 +4,19 @@
   import MonkeySvg from './MonkeySvg.svelte';
   import BufferLine from './BufferLine.svelte';
   import { deskCount, leader } from '../engine/state';
+  import { RELEASE_REFUND, releaseMonkey } from '../engine/shop';
+  import { isUnlocked } from '../engine/unlocks';
+
+  let confirmRelease = $state(false);
+
+  function release(id: number) {
+    if (releaseMonkey(game.state, id)) {
+      pinned = null;
+      inspected = null;
+      confirmRelease = false;
+      game.changed();
+    }
+  }
 
   const s = $derived(game.s);
   const leadId = $derived(leader(s)?.id);
@@ -14,6 +27,8 @@
   const shownId = $derived(inspected ?? pinned);
   const shownPosition = $derived(s.monkeys.find((m) => m.id === shownId)?.position);
   const shownCombo = $derived(s.monkeys.find((m) => m.id === shownId)?.combo ?? 0);
+  const shownBreed = $derived(s.monkeys.find((m) => m.id === shownId)?.breed ?? 'chimpanzee');
+  const pinnedPaid = $derived(s.monkeys.find((m) => m.id === pinned)?.paid);
 </script>
 
 <section class="room" aria-label={t('room.title')}>
@@ -23,8 +38,19 @@
   </header>
   <div class="inspect" aria-live="polite">
     {#if shownId !== null && shownPosition !== undefined}
-      <span class="who">{t('room.monkeyName', { id: shownId + 1 })} · {t('room.position', { position: fmt(shownPosition) })} · {t('room.combo', { combo: fmt(shownCombo) })}</span>
+      <span class="who">{t('room.monkeyName', { id: shownId + 1 })}{#if isUnlocked(s, 'breeds')} · {t(`breed.${shownBreed}`)}{/if} · {t('room.position', { position: fmt(shownPosition) })} · {t('room.combo', { combo: fmt(shownCombo) })}</span>
       <BufferLine monkeyId={shownId} width={50} />
+      {#if pinned !== null && pinnedPaid && s.monkeys.length > 1}
+        <div class="release">
+          {#if confirmRelease}
+            <span>{t('release.confirm', { bananas: fmt(pinnedPaid.mul(RELEASE_REFUND)) })}</span>
+            <button class="danger" onclick={() => release(pinned!)}>{t('release.yes')}</button>
+            <button onclick={() => (confirmRelease = false)}>{t('common.cancel')}</button>
+          {:else}
+            <button onclick={() => (confirmRelease = true)}>{t('release.button')}</button>
+          {/if}
+        </div>
+      {/if}
     {:else}
       <span class="hint">{t('room.hint')}</span>
     {/if}
@@ -41,9 +67,12 @@
           onmouseleave={() => (inspected = null)}
           onfocus={() => (inspected = monkey.id)}
           onblur={() => (inspected = null)}
-          onclick={() => (pinned = pinned === monkey.id ? null : monkey.id)}
+          onclick={() => {
+            pinned = pinned === monkey.id ? null : monkey.id;
+            confirmRelease = false;
+          }}
         >
-          <MonkeySvg id={monkey.id} leader={leadId === monkey.id} />
+          <MonkeySvg id={monkey.id} breed={monkey.breed} leader={leadId === monkey.id} />
         </button>
       </li>
     {/each}
@@ -64,5 +93,8 @@
   .desks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.4rem; }
   .desk { width: 100%; aspect-ratio: 1; padding: 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; }
   .desk.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .release { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; font-size: 0.85rem; margin-top: 0.2rem; }
+  .release button { padding: 0.25rem 0.6rem; }
+  .danger { border-color: var(--bad); color: var(--bad); }
   .empty { border-style: dashed; color: var(--muted); font-size: 0.7rem; text-align: center; }
 </style>

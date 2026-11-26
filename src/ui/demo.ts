@@ -2,6 +2,7 @@ import { D } from '../engine/decimal';
 import { newMonkey, type GameState } from '../engine/state';
 import type { SystemId } from '../engine/unlocks';
 import { WORKS } from '../engine/works';
+import { BREED_IDS } from '../engine/breeds';
 
 /** Development-only: `?demo` seeds a mid-game state for checking layouts. */
 export function applyDemo(state: GameState, params: URLSearchParams) {
@@ -10,7 +11,8 @@ export function applyDemo(state: GameState, params: URLSearchParams) {
   state.levels.desk = Math.max(monkeys + 3, 1) - 1;
   state.levels.intelligence = Number(params.get('int') ?? 22);
   state.levels.typingSpeed = 6;
-  state.monkeys = Array.from({ length: monkeys }, (_, i) => newMonkey(i));
+  const mixed = params.has('breeds');
+  state.monkeys = Array.from({ length: monkeys }, (_, i) => newMonkey(i, mixed ? BREED_IDS[i % BREED_IDS.length] : undefined, D(100)));
   state.nextMonkeyId = monkeys;
   if (params.has('folios')) state.currencies.folios = D(params.get('folios')!);
   for (const id of (params.get('own') ?? '').split(',').filter(Boolean)) state.folio[id] = true;

@@ -2,6 +2,7 @@ import { D, type Decimal } from './decimal';
 import { BALANCE } from './data/balance';
 import { effectiveRate } from './costs';
 import { LETTERS } from './keyset';
+import { BREEDS, DEFAULT_BREED, type BreedId } from './breeds';
 import { deskCount, level, newMonkey, type GameState } from './state';
 import { isUnlocked, type SystemId } from './unlocks';
 
@@ -104,12 +105,43 @@ export function canBuy(state: GameState, id: string): BuyCheck {
 }
 
 export function buy(state: GameState, id: string): boolean {
+  if (id === 'monkey') return buyMonkey(state, DEFAULT_BREED);
   if (!canBuy(state, id).ok) return false;
   state.currencies.bananas = state.currencies.bananas.sub(cost(state, id));
-  if (id === 'monkey') {
-    state.monkeys.push(newMonkey(state.nextMonkeyId++));
-  } else {
-    state.levels[id] = level(state, id) + 1;
-  }
+  state.levels[id] = level(state, id) + 1;
+  return true;
+}
+
+// --- Monkeys and Breeds ---------------------------------------------------
+
+/** Price of the next Monkey of a Breed. */
+export function monkeyCost(state: GameState, breed: BreedId): Decimal {
+  return cost(state, 'monkey').mul(BREEDS[breed].cost);
+}
+
+export function canBuyMonkey(state: GameState, breed: BreedId): BuyCheck {
+  if (breed !== DEFAULT_BREED && !isUnlocked(state, 'breeds')) return { ok: false, reason: 'locked' };
+  if (state.monkeys.length >= deskCount(state)) return { ok: false, reason: 'desksFull' };
+  if (state.currencies.bananas.lt(monkeyCost(state, breed))) return { ok: false, reason: 'unaffordable' };
+  return { ok: true };
+}
+
+export function buyMonkey(state: GameState, breed: BreedId): boolean {
+  if (!canBuyMonkey(state, breed).ok) return false;
+  const price = monkeyCost(state, breed);
+  state.currencies.bananas = state.currencies.bananas.sub(price);
+  state.monkeys.push(newMonkey(state.nextMonkeyId++, breed, price));
+  return true;
+}
+
+/** Share of a Monkey's price refunded on Release. */
+export const RELEASE_REFUND = 0.5;
+
+/** Releases a Monkey to free its Desk, refunding half its price. The last Monkey stays. */
+export function releaseMonkey(state: GameState, monkeyId: number): boolean {
+  const index = state.monkeys.findIndex((m) => m.id === monkeyId);
+  if (index < 0 || state.monkeys.length <= 1) return false;
+  const [monkey] = state.monkeys.splice(index, 1);
+  state.currencies.bananas = state.currencies.bananas.add(monkey.paid.mul(RELEASE_REFUND));
   return true;
 }

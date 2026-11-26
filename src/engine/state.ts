@@ -3,11 +3,15 @@ import { seedRng, type RngState } from './rng';
 import { newRandomEventsState, type RandomEventsState } from './randomEvents';
 import { newPlayerState, type PlayerState } from './player';
 import { effectAmount } from './folio';
+import { DEFAULT_BREED, type BreedId } from './breeds';
 import type { SystemId } from './unlocks';
 import type { WorkId } from './works';
 
 export interface MonkeyState {
   id: number;
+  breed: BreedId;
+  /** Bananas paid for this Monkey; Release refunds part of it. */
+  paid: Decimal;
   position: number;
   /** Consecutive Hits since the last Miss. */
   combo: number;
@@ -58,8 +62,8 @@ export interface GameState {
   incomePerSecond: number;
 }
 
-export function newMonkey(id: number): MonkeyState {
-  return { id, position: 0, combo: 0, carry: 0 };
+export function newMonkey(id: number, breed: BreedId = DEFAULT_BREED, paid: Decimal = D(0)): MonkeyState {
+  return { id, breed, paid, position: 0, combo: 0, carry: 0 };
 }
 
 export function newGame(seed: number = Date.now()): GameState {

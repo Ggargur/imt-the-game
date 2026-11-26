@@ -2,6 +2,7 @@ import { level, type GameState } from './state';
 import { isAutoTyped, keyOutcome, statsSignature } from './stats';
 import { wordSpans } from './works/words';
 import { VOCABULARY } from './vocabulary';
+import { DEFAULT_BREED, type BreedId } from './breeds';
 import { WORKS, type WorkId } from './works';
 
 /**
@@ -59,23 +60,23 @@ const cache = new Map<string, TypingProfile>();
 const CACHE_LIMIT = 32;
 
 /** Everything a profile depends on; profiles are rebuilt only when it changes. */
-function signature(state: GameState, workId: WorkId): string {
-  return `${workId}|${statsSignature(state)}`;
+function signature(state: GameState, workId: WorkId, breed: BreedId): string {
+  return `${workId}|${breed}|${statsSignature(state)}`;
 }
 
-/** The typing profile for a Work under the current upgrades, cached. */
-export function getProfile(state: GameState, workId: WorkId): TypingProfile {
-  const key = signature(state, workId);
+/** The typing profile for a Work and Breed under the current upgrades, cached. */
+export function getProfile(state: GameState, workId: WorkId, breed: BreedId = DEFAULT_BREED): TypingProfile {
+  const key = signature(state, workId, breed);
   let profile = cache.get(key);
   if (!profile) {
     if (cache.size >= CACHE_LIMIT) cache.clear();
-    profile = buildProfile(state, workId);
+    profile = buildProfile(state, workId, breed);
     cache.set(key, profile);
   }
   return profile;
 }
 
-export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
+export function buildProfile(state: GameState, workId: WorkId, breed: BreedId = DEFAULT_BREED): TypingProfile {
   const { text } = WORKS[workId];
   const L = text.length;
   const hazard = new Float64Array(L + 1);
@@ -96,7 +97,7 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
     // Ghosted Misses cost Keystrokes but resolve nothing: a position ends in a
     // Hit or a real Miss, after 1 / (hit + miss) Keystrokes on average.
     const auto = isAutoTyped(state, text[i]);
-    const { hit, miss } = keyOutcome(state, text[i], wordHelp[i]);
+    const { hit, miss } = keyOutcome(state, text[i], wordHelp[i], breed);
     hits[i] = hit;
     stepCost[i] = auto ? 0 : 1 / (hit + miss);
     hazard[i + 1] = hazard[i] - (auto ? 0 : Math.log(hit / (hit + miss)));

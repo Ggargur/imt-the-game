@@ -3,6 +3,7 @@ import { adjacentKeys, categoryOf, FULL_KEYSET, isLetter, PUNCTUATION, SPACE } f
 import { level, type GameState } from './state';
 import { buffMultiplier } from './randomEvents';
 import { effectAmount, effectFactor, teachingLevel, TEACHING } from './folio';
+import { BREEDS, DEFAULT_BREED, type BreedId } from './breeds';
 
 /** Whether `ch` is Auto-typed: passed for free, never pressed. */
 export function isAutoTyped(state: GameState, ch: string): boolean {
@@ -20,19 +21,20 @@ export function keyset(state: GameState): string {
   return keys;
 }
 
-/** Keystrokes per second for every Monkey. */
-export function typingSpeed(state: GameState): number {
-  return BALANCE.baseTypingSpeed * Math.pow(BALANCE.typingSpeedPerLevel, level(state, 'typingSpeed'));
+/** Keystrokes per second for a Monkey of the given Breed. */
+export function typingSpeed(state: GameState, breed: BreedId = DEFAULT_BREED): number {
+  return BALANCE.baseTypingSpeed * Math.pow(BALANCE.typingSpeedPerLevel, level(state, 'typingSpeed')) * BREEDS[breed].speed;
 }
 
 /**
  * Fraction of the time a Monkey does NOT deliberately press the right key
  * when `ch` is next: 1 means pure chance.
  */
-export function errorFactor(state: GameState, ch: string): number {
+export function errorFactor(state: GameState, ch: string, breed: BreedId = DEFAULT_BREED): number {
   const intelligence = level(state, 'intelligence') + effectAmount(state, 'startIntelligence');
   let f = Math.pow(BALANCE.intelligenceErrorFactor, intelligence);
   f *= Math.pow(TEACHING.errorFactorPerLevel, teachingLevel(state));
+  f *= BREEDS[breed].errorFactor;
   if (isLetter(ch)) f *= Math.pow(BALANCE.letterMasteryErrorFactor, level(state, `letter:${ch}`));
   return Math.max(BALANCE.minErrorFactor, f);
 }
@@ -42,9 +44,9 @@ export function hitChanceFor(errorFactor: number, keysetSize: number): number {
   return 1 - errorFactor * (1 - 1 / keysetSize);
 }
 
-/** Chance a Miss is not registered by the keyboard. */
-export function ghostChance(state: GameState): number {
-  return Math.min(BALANCE.ghostingCap, BALANCE.ghostingPerLevel * level(state, 'ghosting'));
+/** Chance a Miss is not registered by the keyboard (Breed bonuses go past the cap). */
+export function ghostChance(state: GameState, breed: BreedId = DEFAULT_BREED): number {
+  return Math.min(BALANCE.ghostingCap, BALANCE.ghostingPerLevel * level(state, 'ghosting')) + BREEDS[breed].ghosting;
 }
 
 /** Chance a Miss on a key adjacent to the correct one is corrected into a Hit. */
@@ -63,15 +65,15 @@ export interface KeyOutcome {
  * Outcome probabilities of one Keystroke when `ch` is next. `extraErrorFactor`
  * applies position-specific help, such as typing a Known Word.
  */
-export function keyOutcome(state: GameState, ch: string, extraErrorFactor = 1): KeyOutcome {
+export function keyOutcome(state: GameState, ch: string, extraErrorFactor = 1, breed: BreedId = DEFAULT_BREED): KeyOutcome {
   if (isAutoTyped(state, ch)) return { hit: 1, ghost: 0, miss: 0 };
   const keys = keyset(state);
   const n = keys.length;
-  const e = Math.max(BALANCE.minErrorFactor, errorFactor(state, ch) * extraErrorFactor);
+  const e = Math.max(BALANCE.minErrorFactor, errorFactor(state, ch, breed) * extraErrorFactor);
   const adjacent = adjacentKeys(ch, keys).length;
   const hit = hitChanceFor(e, n) + e * (adjacent / n) * autocorrectChance(state);
   const missed = 1 - hit;
-  const ghost = missed * ghostChance(state);
+  const ghost = missed * ghostChance(state, breed);
   return { hit, ghost, miss: missed - ghost };
 }
 

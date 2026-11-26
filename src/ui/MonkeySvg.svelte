@@ -1,13 +1,16 @@
 <script lang="ts">
   import { monkeyLook } from '../engine/look';
 
+  import type { BreedId } from '../engine/breeds';
+
   interface Props {
     id: number;
+    breed?: BreedId;
     leader?: boolean;
     typing?: boolean;
   }
-  let { id, leader = false, typing = true }: Props = $props();
-  const look = $derived(monkeyLook(id));
+  let { id, breed = 'chimpanzee', leader = false, typing = true }: Props = $props();
+  const look = $derived(monkeyLook(id, breed));
 </script>
 
 <svg viewBox="0 0 64 64" class:typing aria-hidden="true">
@@ -18,10 +21,19 @@
     <circle cx={48 + (look.earSize - 1) * 6} cy="26" r={7 * look.earSize} fill={look.fur} />
     <circle cx={48 + (look.earSize - 1) * 6} cy="26" r={4 * look.earSize} fill={look.face} />
     <!-- head -->
-    <circle cx="32" cy="26" r="16" fill={look.fur} />
+    <circle cx="32" cy="26" r={look.breed === 'gorilla' ? 17.5 : 16} fill={look.fur} />
+    {#if look.breed === 'orangutan'}
+      <path d="M16 22 Q 14 10 24 8 M48 22 Q 50 10 40 8" stroke={look.fur} stroke-width="4" fill="none" stroke-linecap="round" />
+    {/if}
     <ellipse cx="32" cy="30" rx="11" ry="10" fill={look.face} />
     <ellipse cx="27" cy="23" rx="4" ry="4.5" fill={look.face} />
     <ellipse cx="37" cy="23" rx="4" ry="4.5" fill={look.face} />
+    {#if look.cap}
+      <path d="M18 20 Q 32 4 46 20 Q 32 14 18 20 Z" fill="#1d150f" />
+    {/if}
+    {#if look.brow}
+      <path d="M21 20 Q 32 15 43 20" stroke="#1d1d21" stroke-width="3.5" fill="none" stroke-linecap="round" />
+    {/if}
     <circle cx="27" cy="24" r="1.8" fill="#2b2118" />
     <circle cx="37" cy="24" r="1.8" fill="#2b2118" />
     <ellipse cx="32" cy="31" rx="2.5" ry="1.4" fill="#5a3a1e" />

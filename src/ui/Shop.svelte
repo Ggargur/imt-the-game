@@ -2,6 +2,7 @@
   import { game } from './game.svelte';
   import { t, dec, pct } from './i18n.svelte';
   import ShopItem from './ShopItem.svelte';
+  import BreedPicker from './BreedPicker.svelte';
   import { deskCount } from '../engine/state';
   import { comboRate, hitChance, keyset, survivalChance, typingSpeed, wordBonusValue } from '../engine/stats';
   import { isUnlocked } from '../engine/unlocks';
@@ -17,12 +18,16 @@
 
 <div class="shop">
   <h3>{t('shop.section.core')}</h3>
-  <ShopItem
-    id="monkey"
-    name={t('shop.monkey')}
-    levelText={t('shop.monkeyCount', { count: s.monkeys.length, desks: deskCount(s) })}
-    effect={t('shop.monkey.effect')}
-  />
+  {#if isUnlocked(s, 'breeds')}
+    <BreedPicker />
+  {:else}
+    <ShopItem
+      id="monkey"
+      name={t('shop.monkey')}
+      levelText={t('shop.monkeyCount', { count: s.monkeys.length, desks: deskCount(s) })}
+      effect={t('shop.monkey.effect')}
+    />
+  {/if}
   <ShopItem id="desk" name={t('shop.desk')} levelText={t('shop.deskCount', { count: deskCount(s) })} effect={t('shop.desk.effect')} />
   <ShopItem
     id="typingSpeed"
