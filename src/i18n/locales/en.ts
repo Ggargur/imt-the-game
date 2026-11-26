@@ -2,7 +2,7 @@ export const meta = { code: 'en', name: 'English' };
 
 export default {
   'num.suffixes': ',K,M,B,T,Qa,Qi,Sx,Sp,Oc,No',
-  'app.title': 'Infinite Monkey Theorem',
+  'app.title': 'A game about monkeys typing Shakespeare',
   'currency.bananas': 'Bananas',
   'work.record': 'Record: {percent}',
   'work.recordLabel': 'Record',
