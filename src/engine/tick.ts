@@ -87,8 +87,9 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
     earned += totals.bananas;
     progress.record = Math.max(progress.record, totals.furthest);
-    if (totals.completed && !progress.completed) {
+    if (totals.completed && !state.runCompleted) {
       progress.completed = true;
+      state.runCompleted = true;
       events.push({ type: 'completion', workId: state.workId, monkeyId: monkey.id });
     }
   }
@@ -97,6 +98,7 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   checkMilestones(state, events);
   refreshUnlocks(state, events);
   state.time += dt;
+  state.runTime += dt;
   stepRandomEvents(state, rng, options.offline ?? false, events);
   return events;
 }

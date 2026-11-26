@@ -21,14 +21,22 @@ export interface WorkProgress {
   completed: boolean;
   /** Milestones already granted; they are never granted twice. */
   milestones: string[];
+  /** Times this Work has been Published. */
+  publishCount: number;
 }
 
-export const newWorkProgress = (): WorkProgress => ({ record: 0, completed: false, milestones: [] });
+export const newWorkProgress = (): WorkProgress => ({ record: 0, completed: false, milestones: [], publishCount: 0 });
 
 export interface GameState {
   rng: RngState;
   /** Game seconds simulated so far. */
   time: number;
+  /** Game seconds since the last Publish. */
+  runTime: number;
+  /** Whether a Monkey has completed the current Work since the last Publish. */
+  runCompleted: boolean;
+  /** Times each word has been finished by a Monkey; Known Words cross a threshold. */
+  vocabulary: Record<string, number>;
   currencies: Record<string, Decimal>;
   workId: WorkId;
   works: Partial<Record<WorkId, WorkProgress>>;
@@ -53,7 +61,10 @@ export function newGame(seed: number = Date.now()): GameState {
   return {
     rng: seedRng(seed),
     time: 0,
-    currencies: { bananas: D(0) },
+    runTime: 0,
+    runCompleted: false,
+    vocabulary: {},
+    currencies: { bananas: D(0), folios: D(0) },
     workId: 'sonnet18',
     works: { sonnet18: newWorkProgress() },
     monkeys: [newMonkey(0)],

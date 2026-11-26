@@ -32,7 +32,12 @@
   <header class="top">
     <h1>{t('app.title')}</h1>
     <GoldenBanana />
-    <div class="bananas" aria-live="off">🍌 <strong>{fmt(game.s.currencies.bananas)}</strong> <span>{t('currency.bananas')}</span></div>
+    <div class="currencies">
+      {#if game.s.currencies.folios?.gt(0)}
+        <div class="folios">📜 <strong>{fmt(game.s.currencies.folios)}</strong> <span>{t('currency.folios')}</span></div>
+      {/if}
+      <div class="bananas" aria-live="off">🍌 <strong>{fmt(game.s.currencies.bananas)}</strong> <span>{t('currency.bananas')}</span></div>
+    </div>
   </header>
   {#if narrow}
     <main class="stack">
@@ -68,8 +73,10 @@
   .narrow .top { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-block: 0.4rem; margin-bottom: 0.5rem; }
   h1 { margin: 0; font-family: var(--font-text); font-size: 1.5rem; }
   .narrow h1 { font-size: 1.1rem; }
-  .bananas { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-  .bananas span { color: var(--muted); font-size: 0.9rem; }
+  .currencies { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; margin-left: auto; }
+  .bananas, .folios { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .folios { font-size: 1.05rem; }
+  .bananas span, .folios span { color: var(--muted); font-size: 0.9rem; }
   .columns { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1rem; align-items: start; }
   .left, .stack { display: grid; gap: 1rem; min-width: 0; }
   .stack { gap: 0.6rem; }

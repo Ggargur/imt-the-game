@@ -7,6 +7,7 @@ export type GameEvent =
   | { type: 'unlock'; system: SystemId }
   | { type: 'completion'; workId: WorkId; monkeyId: number }
   | { type: 'eventSpawn'; defId: string }
+  | { type: 'publish'; workId: WorkId; folios: number }
   | {
       type: 'eventOutcome';
       defId: string;

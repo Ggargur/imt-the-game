@@ -5,6 +5,10 @@
   import { leader } from '../engine/state';
   import { typeKey, type TypeResult } from '../engine/player';
   import BufferLine from './BufferLine.svelte';
+  import PublishDialog from './PublishDialog.svelte';
+  import { canPublish } from '../engine/publish';
+
+  let publishDialog: PublishDialog;
 
   const work = $derived(WORKS[game.s.workId]);
   const record = $derived(game.s.works[game.s.workId]?.record ?? 0);
@@ -54,6 +58,9 @@
   <header>
     <h2>{work.title}</h2>
     <span class="pct">{t('work.record', { percent: pct(fraction) })}</span>
+    {#if canPublish(game.s)}
+      <button class="primary publish" onclick={() => publishDialog.open('confirm')}>📜 {t('publish.open')}</button>
+    {/if}
   </header>
   <div class="bar" role="progressbar" aria-label={t('work.recordLabel')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(fraction * 100)}>
     <div class="fill" style:width="{fraction * 100}%"></div>
@@ -96,13 +103,15 @@
     </div>
   {/if}
 </section>
+<PublishDialog bind:this={publishDialog} />
 
 <style>
   .work { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
   .work.typing { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
   header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
   h2 { margin: 0; font-family: var(--font-text); font-size: 1.4rem; }
-  .pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pct { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+  .publish { padding: 0.3rem 0.8rem; }
   .bar { height: 8px; border-radius: 4px; background: var(--line); margin: 0.6rem 0 0.9rem; overflow: hidden; }
   .fill { height: 100%; background: var(--accent); transition: width 0.2s; }
   .page { position: relative; cursor: text; border-radius: 8px; transition: background 0.1s; }

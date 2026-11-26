@@ -1,5 +1,7 @@
 import { D } from '../engine/decimal';
 import { newMonkey, type GameState } from '../engine/state';
+import type { SystemId } from '../engine/unlocks';
+import { WORKS } from '../engine/works';
 
 /** Development-only: `?demo` seeds a mid-game state for checking layouts. */
 export function applyDemo(state: GameState, params: URLSearchParams) {
@@ -10,4 +12,12 @@ export function applyDemo(state: GameState, params: URLSearchParams) {
   state.levels.typingSpeed = 6;
   state.monkeys = Array.from({ length: monkeys }, (_, i) => newMonkey(i));
   state.nextMonkeyId = monkeys;
+  if (params.has('complete')) {
+    // One genius Monkey a few characters from the end of the Work.
+    state.levels.intelligence = 300;
+    state.monkeys[0].position = WORKS[state.workId].text.length - 8;
+  }
+  for (const system of (params.get('unlock') ?? '').split(',').filter(Boolean)) {
+    state.unlocks[system as SystemId] = 'new';
+  }
 }
