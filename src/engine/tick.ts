@@ -1,7 +1,10 @@
 import { BALANCE } from './data/balance';
 import { firstAbove, getProfile, type TypingProfile } from './profile';
 import { Rng } from './rng';
+import type { GameEvent } from './events';
 import type { GameState, MonkeyState } from './state';
+import { refreshUnlocks } from './unlocks';
+import { WORKS } from './works';
 import { bananaMultiplier, comboRate, typingSpeed, wordBonusValue } from './stats';
 
 export { typingSpeed };
@@ -31,6 +34,7 @@ export function runBananas(profile: TypingProfile, a: number, b: number, combo: 
 interface RunTotals {
   bananas: number;
   furthest: number;
+  completed: boolean;
 }
 
 /**
@@ -39,11 +43,12 @@ interface RunTotals {
  */
 function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile, payout: Payout, rng: Rng): RunTotals {
   const { hazard, cost, stepCost, paid, length: L } = profile;
-  const totals: RunTotals = { bananas: 0, furthest: monkey.position };
+  const totals: RunTotals = { bananas: 0, furthest: monkey.position, completed: false };
   const credit = (a: number, b: number) => {
     totals.bananas += runBananas(profile, a, b, monkey.combo, payout);
     monkey.combo += paid[b] - paid[a];
     totals.furthest = Math.max(totals.furthest, b);
+    if (b === L) totals.completed = true;
   };
   let remaining = budget;
   while (remaining > 0) {
@@ -69,8 +74,21 @@ function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile,
   return totals;
 }
 
-/** Advances the game by `dt` seconds. */
-export function tick(state: GameState, dt: number): void {
+/** Grants every Milestone of the current Work that the Record has now passed. */
+function checkMilestones(state: GameState, events: GameEvent[]): void {
+  const work = WORKS[state.workId];
+  const progress = state.works[state.workId]!;
+  for (const m of work.milestones) {
+    if (progress.milestones.includes(m.id) || progress.record < Math.ceil(m.fraction * work.text.length)) continue;
+    progress.milestones.push(m.id);
+    state.currencies.bananas = state.currencies.bananas.add(m.reward.bananas);
+    events.push({ type: 'milestone', workId: work.id, milestoneId: m.id });
+  }
+}
+
+/** Advances the game by `dt` seconds and reports what happened. */
+export function tick(state: GameState, dt: number): GameEvent[] {
+  const events: GameEvent[] = [];
   const rng = new Rng(state.rng);
   const profile = getProfile(state, state.workId);
   const progress = state.works[state.workId]!;
@@ -80,6 +98,13 @@ export function tick(state: GameState, dt: number): void {
     const totals = typeMonkey(monkey, speed * dt + monkey.carry, profile, payout, rng);
     state.currencies.bananas = state.currencies.bananas.add(totals.bananas);
     progress.record = Math.max(progress.record, totals.furthest);
+    if (totals.completed && !progress.completed) {
+      progress.completed = true;
+      events.push({ type: 'completion', workId: state.workId, monkeyId: monkey.id });
+    }
   }
+  checkMilestones(state, events);
+  refreshUnlocks(state, events);
   state.time += dt;
+  return events;
 }

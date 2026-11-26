@@ -5,6 +5,7 @@
   import WorkPanel from './WorkPanel.svelte';
   import SidePanel from './SidePanel.svelte';
   import MonkeyRoom from './MonkeyRoom.svelte';
+  import Toasts from './Toasts.svelte';
 
   onMount(() => {
     game.start();
@@ -29,6 +30,7 @@
     </aside>
   </div>
 </div>
+<Toasts />
 
 <style>
   .app { max-width: 1280px; margin: 0 auto; padding: 1rem; }

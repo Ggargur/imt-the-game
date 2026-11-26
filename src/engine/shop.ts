@@ -1,7 +1,8 @@
 import { D, type Decimal } from './decimal';
 import { deskCount, level, newMonkey, type GameState } from './state';
+import { isUnlocked, type SystemId } from './unlocks';
 
-export type ShopSection = 'core';
+export type ShopSection = 'core' | 'assists';
 
 /** The most Desks (and so Monkeys) the MVP allows. */
 export const MAX_DESKS = 48;
@@ -10,6 +11,8 @@ export const MAX_DESKS = 48;
 export interface ShopItemDef {
   id: string;
   section: ShopSection;
+  /** Hidden and unbuyable until this system unlocks. */
+  system?: SystemId;
   /** Cost-growth family, e.g. all Monkey purchases. */
   family: string;
   base: number;
@@ -29,6 +32,7 @@ export const SHOP = {
   intelligence: item({ id: 'intelligence', section: 'core', base: 12, rate: 1.28 }),
   comboMultiplier: item({ id: 'comboMultiplier', section: 'core', base: 60, rate: 1.6 }),
   wordBonus: item({ id: 'wordBonus', section: 'core', base: 80, rate: 1.55 }),
+  ghosting: item({ id: 'ghosting', section: 'assists', system: 'assists', base: 150, rate: 1.7, maxLevel: 10 }),
 } satisfies Record<string, ShopItemDef>;
 
 export type ShopItemId = keyof typeof SHOP;
@@ -51,10 +55,11 @@ export function cost(state: GameState, id: string): Decimal {
   return D(def.rate).pow(itemLevel(state, id)).mul(def.base);
 }
 
-export type BuyCheck = { ok: true } | { ok: false; reason: 'unaffordable' | 'desksFull' | 'maxed' };
+export type BuyCheck = { ok: true } | { ok: false; reason: 'unaffordable' | 'desksFull' | 'maxed' | 'locked' };
 
 export function canBuy(state: GameState, id: string): BuyCheck {
   const def = getItem(id);
+  if (def.system && !isUnlocked(state, def.system)) return { ok: false, reason: 'locked' };
   if (def.maxLevel !== undefined && itemLevel(state, id) >= def.maxLevel) return { ok: false, reason: 'maxed' };
   if (id === 'monkey' && state.monkeys.length >= deskCount(state)) return { ok: false, reason: 'desksFull' };
   if (state.currencies.bananas.lt(cost(state, id))) return { ok: false, reason: 'unaffordable' };

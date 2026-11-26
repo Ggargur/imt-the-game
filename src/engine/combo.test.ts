@@ -29,6 +29,7 @@ describe('Combo Multiplier and Word Bonus', () => {
     const s = genius();
     const L = WORKS.sonnet18.text.length;
     s.monkeys[0].position = L - 5; // "thee."
+    s.works.sonnet18!.milestones = WORKS.sonnet18.milestones.map((m) => m.id); // no Milestone rewards here
     tick(s, 5 / BALANCE.baseTypingSpeed);
     const a = comboRate(s);
     expect(s.currencies.bananas.toNumber()).toBeCloseTo(5 + a * 10 + wordBonusValue(s) * 16, 6);

@@ -1,5 +1,6 @@
 import { decodeSave, encodeSave, loadOrNewGame } from '../engine/save';
 import type { GameState } from '../engine/state';
+import type { GameEvent } from '../engine/events';
 import { tick } from '../engine/tick';
 import { applyDemo } from './demo';
 
@@ -28,6 +29,10 @@ class GameStore {
   /** Wall-clock time (ms) of the save this session was loaded from. */
   loadedSavedAt: number;
   version = $state(0);
+  /** Events waiting to be shown as notifications. */
+  toasts = $state<{ id: number; event: GameEvent }[]>([]);
+  private toastId = 0;
+  private listeners: ((events: GameEvent[]) => void)[] = [];
   private last = 0;
   private acc = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -78,6 +83,28 @@ class GameStore {
     this.version++;
   }
 
+  /** Subscribes to engine events (ticks and actions). */
+  onEvents(fn: (events: GameEvent[]) => void): () => void {
+    this.listeners.push(fn);
+    return () => (this.listeners = this.listeners.filter((l) => l !== fn));
+  }
+
+  /** Reports events from a tick or an action: notifications plus listeners. */
+  emit(events: GameEvent[]) {
+    if (!events.length) return;
+    for (const event of events) {
+      if (event.type === 'completion') continue; // the Completion dialog announces it
+      this.toasts = [...this.toasts.slice(-4), { id: this.toastId++, event }];
+      const id = this.toastId - 1;
+      setTimeout(() => this.dismiss(id), 6000);
+    }
+    for (const l of this.listeners) l(events);
+  }
+
+  dismiss(id: number) {
+    this.toasts = this.toasts.filter((t) => t.id !== id);
+  }
+
   start() {
     this.last = performance.now();
     this.timer = setInterval(() => this.frame(), TICK_SECONDS * 1000);
@@ -103,7 +130,7 @@ class GameStore {
     this.last = now;
     let steps = 0;
     while (this.acc >= TICK_SECONDS) {
-      tick(this.state, TICK_SECONDS);
+      this.emit(tick(this.state, TICK_SECONDS));
       this.acc -= TICK_SECONDS;
       steps++;
     }

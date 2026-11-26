@@ -1,5 +1,6 @@
 import { D, type Decimal } from './decimal';
 import { seedRng, type RngState } from './rng';
+import type { SystemId } from './unlocks';
 import type { WorkId } from './works';
 
 export interface MonkeyState {
@@ -12,8 +13,15 @@ export interface MonkeyState {
 }
 
 export interface WorkProgress {
+  /** Furthest Position any Monkey has reached this run. */
   record: number;
+  /** Whether a Monkey has ever completed the Work. */
+  completed: boolean;
+  /** Milestones already granted; they are never granted twice. */
+  milestones: string[];
 }
+
+export const newWorkProgress = (): WorkProgress => ({ record: 0, completed: false, milestones: [] });
 
 export interface GameState {
   rng: RngState;
@@ -25,6 +33,10 @@ export interface GameState {
   monkeys: MonkeyState[];
   nextMonkeyId: number;
   levels: Record<string, number>;
+  /** Owned Folio upgrades. */
+  folio: Record<string, true>;
+  /** Unlocked systems; 'new' until the player first opens them. */
+  unlocks: Partial<Record<SystemId, 'new' | 'seen'>>;
 }
 
 export function newMonkey(id: number): MonkeyState {
@@ -37,10 +49,12 @@ export function newGame(seed: number = Date.now()): GameState {
     time: 0,
     currencies: { bananas: D(0) },
     workId: 'sonnet18',
-    works: { sonnet18: { record: 0 } },
+    works: { sonnet18: newWorkProgress() },
     monkeys: [newMonkey(0)],
     nextMonkeyId: 1,
     levels: {},
+    folio: {},
+    unlocks: {},
   };
 }
 
