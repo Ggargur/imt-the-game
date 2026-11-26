@@ -9,6 +9,15 @@ const SAVE_KEY = 'imt-save';
 /** Event types worth a notification; the rest are internal or have their own UI. */
 const TOASTED = new Set<GameEvent['type']>(['milestone', 'unlock', 'eventOutcome', 'publish', 'knownWord', 'achievement']);
 const AUTOSAVE_SECONDS = 10;
+const TOAST_MS = 5000;
+const MAX_TOASTS = 3;
+
+export interface Toast {
+  id: number;
+  event: GameEvent;
+  /** Known Words that arrived while this toast was showing, merged into it. */
+  words?: string[];
+}
 
 function readStoredSave(): string | null {
   try {
@@ -33,8 +42,9 @@ class GameStore {
   loadedSavedAt: number;
   version = $state(0);
   /** Events waiting to be shown as notifications. */
-  toasts = $state<{ id: number; event: GameEvent }[]>([]);
+  toasts = $state<Toast[]>([]);
   private toastId = 0;
+  private readonly toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
   private listeners: ((events: GameEvent[]) => void)[] = [];
   private last = 0;
   private acc = 0;
@@ -104,14 +114,43 @@ class GameStore {
     for (const event of events) {
       // Completion has its own dialog; spawns are visible on screen.
       if (!TOASTED.has(event.type)) continue;
-      this.toasts = [...this.toasts.slice(-4), { id: this.toastId++, event }];
-      const id = this.toastId - 1;
-      setTimeout(() => this.dismiss(id), 6000);
+      this.toast(event);
     }
     for (const l of this.listeners) l(events);
   }
 
+  private toast(event: GameEvent) {
+    // Early on, Known Words arrive in bursts: fold them into the toast already showing.
+    if (event.type === 'knownWord') {
+      const open = this.toasts.find((t) => t.event.type === 'knownWord');
+      if (open) {
+        this.toasts = this.toasts.map((t) => (t === open ? { ...t, words: [...(t.words ?? []), event.word] } : t));
+        this.schedule(open.id);
+        return;
+      }
+    }
+    const id = this.toastId++;
+    const toast: Toast = event.type === 'knownWord' ? { id, event, words: [event.word] } : { id, event };
+    const kept = this.toasts.slice(-(MAX_TOASTS - 1));
+    for (const dropped of this.toasts.slice(0, this.toasts.length - kept.length)) clearTimeout(this.toastTimers.get(dropped.id));
+    this.toasts = [...kept, toast];
+    this.schedule(id);
+  }
+
+  private schedule(id: number) {
+    clearTimeout(this.toastTimers.get(id));
+    this.toastTimers.set(id, setTimeout(() => this.dismiss(id), TOAST_MS));
+  }
+
+  /** Keeps a toast on screen while the pointer or focus is on it. */
+  holdToast(id: number, hold: boolean) {
+    clearTimeout(this.toastTimers.get(id));
+    if (!hold) this.schedule(id);
+  }
+
   dismiss(id: number) {
+    clearTimeout(this.toastTimers.get(id));
+    this.toastTimers.delete(id);
     this.toasts = this.toasts.filter((t) => t.id !== id);
   }
 

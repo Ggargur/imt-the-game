@@ -270,4 +270,6 @@ export default {
   "ach.banana.name": "Digitar “banana” sem querer",
   "ach.banana.cond": "As teclas aleatórias de um Macaco formam “banana”",
   "ach.banana.flavour": "A palavra nunca aparece em Shakespeare.",
+  "toast.knownWords": "Novas Palavras Conhecidas: {words}",
+  "toast.region": "Notificações",
 } as Record<string, string>;
