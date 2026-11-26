@@ -18,6 +18,10 @@ export const BALANCE = {
   wordBonusPerLevel: 0.5,
   /** Each Letter Mastery level multiplies that letter's error rate by this factor. */
   letterMasteryErrorFactor: 0.85,
+  /** Each Wholesale level multiplies its family's cost growth (rate − 1) by this. */
+  wholesaleFactor: 0.9,
+  /** Cost growth never drops below this share of its base growth. */
+  costGrowthFloor: 0.4,
   /** Ghosting chance per level, and its cap. */
   ghostingPerLevel: 0.05,
   ghostingCap: 0.5,

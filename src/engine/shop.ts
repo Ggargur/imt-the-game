@@ -1,9 +1,11 @@
 import { D, type Decimal } from './decimal';
+import { BALANCE } from './data/balance';
+import { effectiveRate } from './costs';
 import { LETTERS } from './keyset';
 import { deskCount, level, newMonkey, type GameState } from './state';
 import { isUnlocked, type SystemId } from './unlocks';
 
-export type ShopSection = 'core' | 'assists' | 'mastery';
+export type ShopSection = 'core' | 'assists' | 'mastery' | 'wholesale';
 
 /** The most Desks (and so Monkeys) the MVP allows. */
 export const MAX_DESKS = 48;
@@ -52,8 +54,24 @@ export const LETTER_ITEMS: ShopItemDef[] = [...LETTERS].map((ch) => ({
   rate: 1.45,
 }));
 
+/** Families that have a Wholesale upgrade. */
+export const WHOLESALE_FAMILIES = ['monkey', 'desk', 'typingSpeed', 'intelligence', 'letters'] as const;
+
+/** Wholesale levels until the cost-growth floor is reached. */
+const WHOLESALE_MAX = Math.ceil(Math.log(BALANCE.costGrowthFloor) / Math.log(BALANCE.wholesaleFactor));
+
+export const WHOLESALE_ITEMS: ShopItemDef[] = WHOLESALE_FAMILIES.map((family, i) => ({
+  id: `wholesale:${family}`,
+  section: 'wholesale',
+  system: 'wholesale',
+  family: 'wholesale',
+  base: 50_000 * 2 ** i,
+  rate: 3,
+  maxLevel: WHOLESALE_MAX,
+}));
+
 export type ShopItemId = keyof typeof SHOP;
-export const SHOP_ITEMS: ShopItemDef[] = [...Object.values(SHOP), ...LETTER_ITEMS];
+export const SHOP_ITEMS: ShopItemDef[] = [...Object.values(SHOP), ...LETTER_ITEMS, ...WHOLESALE_ITEMS];
 const BY_ID = new Map(SHOP_ITEMS.map((i) => [i.id, i]));
 
 export function getItem(id: string): ShopItemDef {
@@ -70,7 +88,7 @@ export function itemLevel(state: GameState, id: string): number {
 
 export function cost(state: GameState, id: string): Decimal {
   const def = getItem(id);
-  return D(def.rate).pow(itemLevel(state, id)).mul(def.base);
+  return D(effectiveRate(state, def.family, def.rate)).pow(itemLevel(state, id)).mul(def.base);
 }
 
 export type BuyCheck = { ok: true } | { ok: false; reason: 'unaffordable' | 'desksFull' | 'maxed' | 'locked' | 'requires' };

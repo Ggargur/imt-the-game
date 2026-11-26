@@ -87,4 +87,12 @@ export default {
   "mastery.letterLabel": "Letra {letter}, nível {level}, custa {cost} Bananas",
   "mastery.frequency": "Frequência na Obra atual",
   "mastery.legend": "Abaixo de cada letra: sua fatia da Obra · sua chance de Acerto atual.",
+  "shop.section.wholesale": "Atacado",
+  "shop.wholesale": "Atacado: {family}",
+  "shop.wholesale.effect": "Preços sobem mais devagar. Próxima compra: {now} → {next}",
+  "family.monkey": "Macacos",
+  "family.desk": "Mesas",
+  "family.typingSpeed": "Velocidade",
+  "family.intelligence": "Inteligência",
+  "family.letters": "Maestria de Letras",
 } as Record<string, string>;

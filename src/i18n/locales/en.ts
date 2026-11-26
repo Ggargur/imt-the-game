@@ -87,4 +87,12 @@ export default {
   "mastery.letterLabel": "Letter {letter}, level {level}, costs {cost} Bananas",
   "mastery.frequency": "Frequency in the current Work",
   "mastery.legend": "Under each letter: its share of the Work · its current Hit chance.",
+  "shop.section.wholesale": "Wholesale",
+  "shop.wholesale": "Wholesale: {family}",
+  "shop.wholesale.effect": "Slower price growth. Next purchase: {now} → {next}",
+  "family.monkey": "Monkeys",
+  "family.desk": "Desks",
+  "family.typingSpeed": "Typing Speed",
+  "family.intelligence": "Intelligence",
+  "family.letters": "Letter Mastery",
 } as Record<string, string>;

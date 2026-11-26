@@ -5,6 +5,11 @@
   import { deskCount } from '../engine/state';
   import { comboRate, hitChance, keyset, survivalChance, typingSpeed, wordBonusValue } from '../engine/stats';
   import { isUnlocked } from '../engine/unlocks';
+  import { cost, WHOLESALE_FAMILIES } from '../engine/shop';
+  import { fmt } from './i18n.svelte';
+
+  /** The item whose next-level cost a family's Wholesale changes. */
+  const sampleItem = (family: string) => (family === 'letters' ? 'letter:e' : family);
 
   const s = $derived(game.s);
   const next = (id: string) => ({ ...s, levels: { ...s.levels, [id]: (s.levels[id] ?? 0) + 1 } });
@@ -68,6 +73,18 @@
           pNow: pct(hitChance(s, 'e'), 2),
           pNext: pct(hitChance(next(id), 'e'), 2),
         })}
+      />
+    {/each}
+  {/if}
+
+  {#if isUnlocked(s, 'wholesale')}
+    <h3>{t('shop.section.wholesale')}</h3>
+    {#each WHOLESALE_FAMILIES as family (family)}
+      {@const id = `wholesale:${family}`}
+      <ShopItem
+        {id}
+        name={t('shop.wholesale', { family: t(`family.${family}`) })}
+        effect={t('shop.wholesale.effect', { now: fmt(cost(s, sampleItem(family))), next: fmt(cost(next(id), sampleItem(family))) })}
       />
     {/each}
   {/if}
