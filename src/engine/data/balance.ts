@@ -6,4 +6,8 @@ export const BALANCE = {
   hitValue: 1,
   /** Each Intelligence level multiplies the error rate by this factor. */
   intelligenceErrorFactor: 0.9,
+  /** Error rates never fall below this, so a Hit is never certain. */
+  minErrorFactor: 1e-9,
+  /** Typing Speed multiplier per level. */
+  typingSpeedPerLevel: 1.15,
 };

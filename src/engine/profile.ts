@@ -1,6 +1,5 @@
-import { BALANCE } from './data/balance';
-import { FULL_KEYSET } from './keyset';
-import { level, type GameState } from './state';
+import type { GameState } from './state';
+import { hitChance } from './stats';
 import { WORKS, type WorkId } from './works';
 
 /**
@@ -21,9 +20,24 @@ export interface TypingProfile {
   hitChance: Float64Array;
 }
 
-export function hitChanceFor(errorFactor: number, keysetSize: number): number {
-  const mind = 1 - errorFactor;
-  return mind + (1 - mind) / keysetSize;
+const cache = new Map<string, TypingProfile>();
+const CACHE_LIMIT = 32;
+
+/** Everything a profile depends on; profiles are rebuilt only when it changes. */
+function signature(state: GameState, workId: WorkId): string {
+  return `${workId}|${JSON.stringify(state.levels)}`;
+}
+
+/** The typing profile for a Work under the current upgrades, cached. */
+export function getProfile(state: GameState, workId: WorkId): TypingProfile {
+  const key = signature(state, workId);
+  let profile = cache.get(key);
+  if (!profile) {
+    if (cache.size >= CACHE_LIMIT) cache.clear();
+    profile = buildProfile(state, workId);
+    cache.set(key, profile);
+  }
+  return profile;
 }
 
 export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
@@ -33,18 +47,16 @@ export function buildProfile(state: GameState, workId: WorkId): TypingProfile {
   const cost = new Float64Array(L + 1);
   const stepCost = new Float64Array(L);
   const paid = new Int32Array(L + 1);
-  const hitChance = new Float64Array(L);
-  const errorFactor = Math.pow(BALANCE.intelligenceErrorFactor, level(state, 'intelligence'));
-  const N = FULL_KEYSET.length;
+  const hits = new Float64Array(L);
   for (let i = 0; i < L; i++) {
-    const hit = hitChanceFor(errorFactor, N);
-    hitChance[i] = hit;
+    const hit = hitChance(state, text[i]);
+    hits[i] = hit;
     stepCost[i] = 1;
     hazard[i + 1] = hazard[i] - Math.log(hit);
     cost[i + 1] = cost[i] + stepCost[i];
     paid[i + 1] = paid[i] + 1;
   }
-  return { length: L, hazard, cost, stepCost, paid, hitChance };
+  return { length: L, hazard, cost, stepCost, paid, hitChance: hits };
 }
 
 /** Smallest index i in [lo, hi] with arr[i] > value, or hi + 1 if none. */

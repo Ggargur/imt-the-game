@@ -49,3 +49,11 @@ export function fmt(value: DecimalSource): string {
 export function pct(fraction: number, digits = 1): string {
   return formatPercent(fraction, settings.value.language, digits);
 }
+
+/** A small decimal number in the current locale, e.g. 2,30. */
+export function dec(value: number, digits = 2): string {
+  return new Intl.NumberFormat(settings.value.language, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}

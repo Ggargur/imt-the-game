@@ -39,3 +39,6 @@ export function newGame(seed: number = Date.now()): GameState {
 }
 
 export const level = (state: GameState, id: string): number => state.levels[id] ?? 0;
+
+/** Desks owned: the starting Desk plus those bought. */
+export const deskCount = (state: GameState): number => 1 + level(state, 'desk');

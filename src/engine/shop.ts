@@ -1,0 +1,68 @@
+import { D, type Decimal } from './decimal';
+import { deskCount, level, type GameState } from './state';
+
+export type ShopSection = 'core';
+
+/** A Banana purchase. Cost of the next level is base × rate^level. */
+export interface ShopItemDef {
+  id: string;
+  section: ShopSection;
+  /** Cost-growth family, e.g. all Monkey purchases. */
+  family: string;
+  base: number;
+  rate: number;
+  maxLevel?: number;
+}
+
+const item = (def: Omit<ShopItemDef, 'family'> & { family?: string }): ShopItemDef => ({
+  family: def.id,
+  ...def,
+});
+
+export const SHOP = {
+  monkey: item({ id: 'monkey', section: 'core', base: 15, rate: 1.35 }),
+  desk: item({ id: 'desk', section: 'core', base: 40, rate: 1.9 }),
+  typingSpeed: item({ id: 'typingSpeed', section: 'core', base: 10, rate: 1.3 }),
+  intelligence: item({ id: 'intelligence', section: 'core', base: 12, rate: 1.28 }),
+} satisfies Record<string, ShopItemDef>;
+
+export type ShopItemId = keyof typeof SHOP;
+export const SHOP_ITEMS: ShopItemDef[] = Object.values(SHOP);
+
+export function getItem(id: string): ShopItemDef {
+  const def = (SHOP as Record<string, ShopItemDef>)[id];
+  if (!def) throw new Error(`Unknown shop item ${id}`);
+  return def;
+}
+
+/** Current level of an item; for Monkeys, the number bought beyond the first. */
+export function itemLevel(state: GameState, id: string): number {
+  if (id === 'monkey') return Math.max(0, state.monkeys.length - 1);
+  return level(state, id);
+}
+
+export function cost(state: GameState, id: string): Decimal {
+  const def = getItem(id);
+  return D(def.rate).pow(itemLevel(state, id)).mul(def.base);
+}
+
+export type BuyCheck = { ok: true } | { ok: false; reason: 'unaffordable' | 'desksFull' | 'maxed' };
+
+export function canBuy(state: GameState, id: string): BuyCheck {
+  const def = getItem(id);
+  if (def.maxLevel !== undefined && itemLevel(state, id) >= def.maxLevel) return { ok: false, reason: 'maxed' };
+  if (id === 'monkey' && state.monkeys.length >= deskCount(state)) return { ok: false, reason: 'desksFull' };
+  if (state.currencies.bananas.lt(cost(state, id))) return { ok: false, reason: 'unaffordable' };
+  return { ok: true };
+}
+
+export function buy(state: GameState, id: string): boolean {
+  if (!canBuy(state, id).ok) return false;
+  state.currencies.bananas = state.currencies.bananas.sub(cost(state, id));
+  if (id === 'monkey') {
+    state.monkeys.push({ id: state.nextMonkeyId++, position: 0, carry: 0 });
+  } else {
+    state.levels[id] = level(state, id) + 1;
+  }
+  return true;
+}

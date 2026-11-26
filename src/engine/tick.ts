@@ -1,11 +1,10 @@
 import { BALANCE } from './data/balance';
-import { firstAbove, buildProfile, type TypingProfile } from './profile';
+import { firstAbove, getProfile, type TypingProfile } from './profile';
 import { Rng } from './rng';
-import { level, type GameState, type MonkeyState } from './state';
+import type { GameState, MonkeyState } from './state';
+import { typingSpeed } from './stats';
 
-export function typingSpeed(state: GameState): number {
-  return BALANCE.baseTypingSpeed * Math.pow(1.15, level(state, 'typingSpeed'));
-}
+export { typingSpeed };
 
 interface RunTotals {
   bananas: number;
@@ -47,7 +46,7 @@ function typeMonkey(monkey: MonkeyState, budget: number, profile: TypingProfile,
 /** Advances the game by `dt` seconds. */
 export function tick(state: GameState, dt: number): void {
   const rng = new Rng(state.rng);
-  const profile = buildProfile(state, state.workId);
+  const profile = getProfile(state, state.workId);
   const progress = state.works[state.workId]!;
   const speed = typingSpeed(state);
   for (const monkey of state.monkeys) {
