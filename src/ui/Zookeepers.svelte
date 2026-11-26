@@ -46,12 +46,12 @@
   .intro { color: var(--muted); font-size: 13px; line-height: 20px; margin: 8px 0 12px; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: grid; gap: 8px; }
-  li.locked { opacity: 0.55; border-style: dashed; }
-  label { display: flex; gap: 12px; align-items: center; min-height: 40px; }
+  li.locked { border-style: dashed; }
+  li.locked .name { color: var(--muted); }
+  label { display: flex; gap: 12px; align-items: center; min-height: 40px; cursor: pointer; }
+  li.locked label { cursor: not-allowed; }
   label > span { display: grid; }
   .name { font-weight: 500; }
   small { color: var(--muted); font-size: 13px; }
-  input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }
-  .breed { font-size: 13px; color: var(--muted); }
-  select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .breed { font-size: 13px; color: var(--muted); padding-left: 52px; }
 </style>

@@ -2,7 +2,7 @@ export const meta = { code: 'pt-BR', name: 'Português (Brasil)' };
 
 export default {
   'num.suffixes': ', mil, mi, bi, tri, qua, qui, sx, sp, oc, no',
-  'app.title': 'Teorema do Macaco Infinito',
+  'app.title': 'Um jogo sobre macacos digitando Shakespeare',
   'currency.bananas': 'Bananas',
   'work.record': 'Recorde: {percent}',
   'work.recordLabel': 'Recorde',
@@ -270,10 +270,10 @@ export default {
   "ach.banana.name": "Digitar “banana” sem querer",
   "ach.banana.cond": "As teclas aleatórias de um Macaco formam “banana”",
   "ach.banana.flavour": "A palavra nunca aparece em Shakespeare.",
-  "toast.knownWords": "Novas Palavras Conhecidas: {words}",
-  "toast.region": "Notificações",
   "income.perSecond": "+{amount}/s",
   "nav.more": "Mais",
+  "toast.knownWords": "Novas Palavras Conhecidas: {words}",
+  "toast.region": "Notificações",
   "shop.buyLabel": "Comprar {item} por {price} {currency}",
   "shop.eta": "Ainda não dá: cerca de {time} no ritmo atual",
   "eta.seconds": "{n} s",
@@ -284,4 +284,6 @@ export default {
   "folio.reason.owned": "Já comprado",
   "folio.reason.requires": "Compre antes a melhoria exigida",
   "folio.reason.unaffordable": "Fólios insuficientes",
+  "settings.importLabel": "Importar um jogo salvo",
+  "settings.copyManually": "Copie o texto abaixo para guardar seu jogo.",
 } as Record<string, string>;

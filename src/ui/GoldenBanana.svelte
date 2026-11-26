@@ -48,7 +48,7 @@
 {/if}
 
 <style>
-  .golden { position: fixed; z-index: 40; width: 72px; height: 72px; padding: 4px; border: none; background: radial-gradient(circle, rgb(255 230 120 / 0.55), transparent 70%); border-radius: 50%; transform: translate(-50%, -50%); animation: bob 1.6s ease-in-out infinite, appear 400ms var(--ease); }
+  .golden { position: fixed; z-index: var(--z-golden); width: 72px; height: 72px; padding: 4px; border: none; background: radial-gradient(circle, rgb(255 230 120 / 0.55), transparent 70%); border-radius: 50%; transform: translate(-50%, -50%); animation: bob 1.6s ease-in-out infinite, appear 400ms var(--ease); }
   .golden:hover:not(:disabled) { background: radial-gradient(circle, rgb(255 230 120 / 0.7), transparent 70%); }
   .golden svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.3)); }
   @keyframes bob { 50% { transform: translate(-50%, -58%) rotate(-6deg); } }

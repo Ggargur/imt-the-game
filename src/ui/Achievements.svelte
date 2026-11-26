@@ -36,7 +36,7 @@
   li.got .icon { color: var(--accent); }
   .body { display: grid; gap: 2px; }
   .name { font-weight: 500; }
-  li:not(.got) .name { color: var(--ink); opacity: 0.75; }
+  li:not(.got) .name { color: var(--ink); }
   .cond { font-size: 13px; color: var(--muted); }
   .flavour { font-size: 14px; font-family: var(--font-text); color: var(--ink); }
 </style>

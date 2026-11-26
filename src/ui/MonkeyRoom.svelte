@@ -95,6 +95,5 @@
   .desk.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
   .release { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; margin-top: 4px; }
   .release button { padding: 4px 12px; }
-  .danger { border-color: var(--bad); color: var(--bad); }
   .empty { border-style: dashed; color: var(--muted); font-size: 11px; text-align: center; }
 </style>

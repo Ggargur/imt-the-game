@@ -33,7 +33,7 @@
     const { result } = typeKey(game.state, key);
     if (result === 'ignored') return;
     flash = result;
-    setTimeout(() => (flash = null), 120);
+    setTimeout(() => (flash = null), result === 'miss' ? 220 : 120);
     game.changed();
   }
 
@@ -73,7 +73,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="page" onclick={activate} class:hit={flash === 'hit'} class:miss={flash === 'miss'}>
     {#if typing}
-      <p class="text player">{before}<span class="player-cursor">{at === ' ' ? '␣' : at}</span>{after}</p>
+      <p class="text player"><span class="typed">{before}</span><span class="player-cursor">{at === ' ' ? '␣' : at}</span>{after}</p>
     {:else}
       <p class="text"><mark>{work.text.slice(0, record)}</mark>{work.text.slice(record)}</p>
     {/if}
@@ -112,7 +112,7 @@
 <PublishDialog bind:this={publishDialog} />
 
 <style>
-  .work { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px 20px; }
+  .work { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px 20px 20px; transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
   .work.typing { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
   header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; min-height: 36px; }
   h2 { margin: 0; font-family: var(--font-text); font-size: 22px; font-weight: 500; }
@@ -124,6 +124,7 @@
   .page.hit { background: color-mix(in srgb, var(--good) 8%, transparent); }
   .page.miss { background: color-mix(in srgb, var(--bad) 12%, transparent); }
   .text { font-family: var(--font-text); font-size: 17px; line-height: 28px; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+  .typed { color: var(--ink); }
   .player-cursor { background: var(--ink); color: var(--panel); border-radius: 2px; padding: 0 1px; }
   .capture { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; caret-color: transparent; pointer-events: none; }
   .player-line { margin: 12px 0 0; font-size: 13px; color: var(--muted); min-height: 40px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }

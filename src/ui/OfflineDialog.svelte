@@ -78,14 +78,11 @@
 </dialog>
 
 <style>
-  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); max-width: min(460px, calc(100vw - 32px)); padding: 20px 24px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
-  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
-  h2 { margin: 0 0 16px; font-family: var(--font-text); font-size: 22px; font-weight: 500; }
+  dialog { max-width: min(460px, calc(100vw - 32px)); }
   progress { width: 100%; accent-color: var(--accent); }
   p { font-variant-numeric: tabular-nums; color: var(--muted); }
-  ul { padding-left: 0; margin: 0 0 20px; list-style: none; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+  ul { padding-left: 0; margin: 0; list-style: none; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
   li { display: grid; grid-template-columns: 16px 1fr; gap: 12px; align-items: start; }
   .i { display: flex; padding-top: 2px; color: var(--muted); }
   .i.coin { color: var(--accent); }
-  .buttons { display: flex; justify-content: flex-end; }
 </style>

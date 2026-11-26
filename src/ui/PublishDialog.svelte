@@ -4,6 +4,15 @@
   import { t, fmt } from './i18n.svelte';
   import { canPublish, folioReward, nextWork, publish } from '../engine/publish';
   import { WORK_ORDER, WORKS, type WorkId } from '../engine/works';
+  import Coin from './Coin.svelte';
+
+  /** A click on the backdrop closes it. Backdrop clicks target the dialog, so check they land outside its box. */
+  function onBackdrop(e: MouseEvent) {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) dialog.close();
+  }
 
   let dialog: HTMLDialogElement;
   let mode = $state<'celebrate' | 'confirm'>('celebrate');
@@ -36,7 +45,8 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="publish-title">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog bind:this={dialog} aria-labelledby="publish-title" onclick={onBackdrop}>
   {#if mode === 'celebrate'}
     <h2 id="publish-title">{t('completion.title', { work: work.title })}</h2>
     <p>{t('completion.body')}</p>
@@ -47,7 +57,7 @@
     </div>
   {:else}
     <h2 id="publish-title">{t('publish.title', { work: work.title })}</h2>
-    <p class="gain">{t('publish.gain', { folios: fmt(folioReward(game.s)) })}</p>
+    <p class="gain"><Coin kind="folio" />{t('publish.gain', { folios: fmt(folioReward(game.s)) })}</p>
     <div class="cols">
       <div>
         <h3>{t('publish.resets')}</h3>
@@ -86,17 +96,14 @@
 </dialog>
 
 <style>
-  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); max-width: min(640px, calc(100vw - 32px)); padding: 20px 24px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
-  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
-  h2 { margin: 0 0 12px; font-family: var(--font-text); font-size: 24px; font-weight: 500; }
   h3 { margin: 8px 0; font-size: 14px; font-weight: 500; }
   .full { font-family: var(--font-text); font-size: 16px; line-height: 26px; max-height: 40vh; overflow: auto; margin: 12px 0; padding: 12px 16px; background: var(--bg); border-left: 2px solid var(--accent); border-radius: 0 8px 8px 0; }
-  .gain { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .gain { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; margin: 0 0 8px; }
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
   ul { margin: 0; padding-left: 20px; color: var(--muted); }
   fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; padding: 8px 12px 12px; display: grid; gap: 4px; }
   legend { padding: 0 4px; color: var(--muted); font-size: 13px; }
-  label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+  label { display: flex; gap: 8px; align-items: center; min-height: 40px; cursor: pointer; }
+  input[type='radio'] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   small { color: var(--muted); }
-  .buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 </style>
