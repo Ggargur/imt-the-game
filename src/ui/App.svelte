@@ -3,7 +3,7 @@
   import { game } from './game.svelte';
   import { t, fmt } from './i18n.svelte';
   import WorkPanel from './WorkPanel.svelte';
-  import Shop from './Shop.svelte';
+  import SidePanel from './SidePanel.svelte';
 
   onMount(() => {
     game.start();
@@ -23,8 +23,7 @@
       <WorkPanel />
     </main>
     <aside class="right">
-      <h2>{t('shop.title')}</h2>
-      <Shop />
+      <SidePanel />
     </aside>
   </div>
 </div>
@@ -37,6 +36,4 @@
   .bananas span { color: var(--muted); font-size: 0.9rem; }
   .columns { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1rem; align-items: start; }
   .left { display: grid; gap: 1rem; min-width: 0; }
-  .right { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; }
-  .right h2 { margin: 0 0 0.3rem; font-size: 1.1rem; }
 </style>
